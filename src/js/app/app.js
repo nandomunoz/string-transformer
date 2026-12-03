@@ -28,9 +28,22 @@ const transformerStatus = {
   get: () => window.transformerId,
 };
 
+// A malformed escape (e.g. "#%E0%A4%A") makes decodeURIComponent throw a
+// URIError; treat it as no id instead of letting it break the app.
+const decodeHashId = (hash) => {
+  try {
+    return decodeURIComponent(hash.replace(/^#/, ""));
+  } catch {
+    return null;
+  }
+};
+
+// Own keys only: inherited names such as "constructor" are not transformers.
+const isTransformerId = (id) => id != null && Object.hasOwn(transformers, id);
+
 const idFromHash = () => {
-  const id = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-  return transformers[id] ? id : null;
+  const id = decodeHashId(window.location.hash);
+  return isTransformerId(id) ? id : null;
 };
 
 const setHash = (id) => {
@@ -212,8 +225,8 @@ function app() {
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.('a[href^="#"]');
     if (!link) return;
-    const id = decodeURIComponent(link.hash.replace(/^#/, ""));
-    if (!transformers[id]) return;
+    const id = decodeHashId(link.hash);
+    if (!isTransformerId(id)) return;
     event.preventDefault();
     selectTransformer(id);
     form?.scrollIntoView({ block: "center" });
