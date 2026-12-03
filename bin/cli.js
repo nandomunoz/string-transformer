@@ -31,7 +31,7 @@ async function main() {
     return;
   }
 
-  if (typeof transformers[mode] !== "function") {
+  if (!Object.hasOwn(transformers, mode) || typeof transformers[mode] !== "function") {
     console.error(`Unknown mode "${mode}". Run with --list to see all modes.`);
     process.exitCode = 1;
     return;

@@ -15,6 +15,7 @@ const strTo = async ({ mode, str, transformers }) => {
   if (
     typeof str !== "string" ||
     !transformers ||
+    !Object.hasOwn(transformers, mode) ||
     typeof transformers[mode] !== "function"
   ) {
     return { ok: false, value: "", error: null };

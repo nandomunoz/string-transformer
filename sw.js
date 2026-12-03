@@ -50,18 +50,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const network = fetch(event.request);
+  // Partial (206) responses are ok but must not be cached: Cache.put rejects
+  // them. waitUntil keeps the worker alive until the cache write finishes.
+  const update = network.then((response) => {
+    if (!response.ok || response.status === 206) return;
+    const clone = response.clone();
+    return caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+  });
+  event.waitUntil(update.catch(() => {}));
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const network = fetch(event.request)
-        .then((response) => {
-          if (response.ok) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    caches.match(event.request).then((cached) => cached || network.catch(() => cached))
   );
 });
