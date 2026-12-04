@@ -124,4 +124,4 @@ publishing...) is tracked in [ROADMAP.md](ROADMAP.md).
 
 ## 📄 License
 
-MIT — free to use and modify.
+[MIT](LICENSE) — free to use and modify.
