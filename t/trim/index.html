@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="azul">
+<html lang="en" dir="ltr" data-theme="azul" data-langs="en:../../t/trim/ es:../../es/t/trim/ ar:../../ar/t/trim/">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,28 +7,61 @@
     <title>TRIM — Free Online Converter | String Transformer</title>
     <meta name="description" content="Removes the leading and trailing spaces. Free, instant, and works offline — nothing leaves your browser." />
     <link rel="canonical" href="https://nandomunoz.github.io/string-transformer/t/trim/" />
+    <link rel="alternate" hreflang="en" href="https://nandomunoz.github.io/string-transformer/t/trim/" />
+    <link rel="alternate" hreflang="es" href="https://nandomunoz.github.io/string-transformer/es/t/trim/" />
+    <link rel="alternate" hreflang="ar" href="https://nandomunoz.github.io/string-transformer/ar/t/trim/" />
+    <link rel="alternate" hreflang="x-default" href="https://nandomunoz.github.io/string-transformer/t/trim/" />
     <meta name="theme-color" content="#0a1a3d" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#0f2f6b" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
     <link rel="manifest" href="../../manifest.json" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="TRIM — Free Online Converter" />
+    <meta property="og:title" content="TRIM — Free Online Converter | String Transformer" />
     <meta property="og:description" content="Removes the leading and trailing spaces. Free, instant, and works offline — nothing leaves your browser." />
     <meta property="og:url" content="https://nandomunoz.github.io/string-transformer/t/trim/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="TRIM — Free Online Converter" />
+    <meta name="twitter:title" content="TRIM — Free Online Converter | String Transformer" />
     <meta name="twitter:description" content="Removes the leading and trailing spaces. Free, instant, and works offline — nothing leaves your browser." />
 
     <link rel="stylesheet" href="../../src/css/vendor/luz/luz-tokens.css" />
+    <link rel="stylesheet" href="../../src/css/vendor/luz/lang-switch.css" />
     <link rel="stylesheet" href="../../src/css/vendor/luz/faq.css" />
     <link rel="stylesheet" href="../../style.css" />
     <script>
-          // Applies the theme ("azul", our LUZ theme) and the saved colour mode
-          // before first paint, so a reload never flashes the wrong palette.
-          // src/js/modules/site.js owns it from then on.
+          // Runs before first paint, on every page.
+          //
+          // 1. Language. Each language is a page of its own, and <html data-langs>
+          //    says where this page is in each one. With no choice stored, the page
+          //    follows the browser's languages (English when none of them is ours);
+          //    a choice made with the language switch (src/js/modules/site.js stores
+          //    it) is kept. Following means going to that page.
+          // 2. Colour mode of the theme ("azul", our LUZ theme): the stored choice,
+          //    or else the system's (more contrast, dark or light), so a reload
+          //    never flashes the wrong palette. site.js owns it from then on.
           (function () {
             var root = document.documentElement;
+            try {
+              var pages = {};
+              (root.getAttribute("data-langs") || "").split(" ").forEach(function (pair) {
+                var at = pair.indexOf(":");
+                if (at > 0) pages[pair.slice(0, at)] = pair.slice(at + 1);
+              });
+              var want = localStorage.getItem("st-lang");
+              if (!want || !pages[want]) {
+                want = null;
+                var preferred = navigator.languages || [navigator.language || ""];
+                for (var i = 0; i < preferred.length && !want; i += 1) {
+                  var code = String(preferred[i]).slice(0, 2).toLowerCase();
+                  if (pages[code]) want = code;
+                }
+              }
+              if (want && want !== root.lang) {
+                location.replace(pages[want] + location.search + location.hash);
+                return;
+              }
+            } catch (err) {}
+
             var mode = "light";
             try {
               var stored = localStorage.getItem("st-theme");
@@ -54,6 +87,7 @@
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
       "url": "https://nandomunoz.github.io/string-transformer/t/trim/",
+      "inLanguage": "en",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -113,28 +147,40 @@
 
         <header class="top">
           <div class="wrap top-in">
-            <a class="brand" href="../../#top" aria-label="String Transformer, back to the top"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>String Transformer</span></a>
-            <nav class="top-nav" aria-label="Site">
+            <a class="brand" href="../../#top" data-i18n-attr="aria-label:brand.aria" aria-label="String Transformer, back to the top"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>String Transformer</span></a>
+            <nav class="top-nav" data-i18n-attr="aria-label:nav.site" aria-label="Site">
               <details class="mega">
-                <summary>Formats<svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+                <summary><span data-i18n="nav.formats">Formats</span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
                 <div class="mega-panel">
-                  <a href="../../#camelCase"><b>camelCase</b><span>Names for variables</span></a>
-                  <a href="../../#snakeCase"><b>snake_case</b><span>Words joined by underscores</span></a>
-                  <a href="../../#ASCIIToBase64"><b>Base64 encode</b><span>Text as Base64</span></a>
-                  <a href="../../#urlEncode"><b>URL encode</b><span>Text that is safe in a link</span></a>
-                  <a href="../../#text2Morse"><b>Text to Morse</b><span>Dots and dashes</span></a>
-                  <a href="../../#sha256"><b>SHA-256</b><span>A fingerprint of your text</span></a>
-                  <a href="../../#jwtDecode"><b>JWT decode</b><span>Read what a token holds</span></a>
-                  <a href="../../#dedupeLines"><b>Remove duplicates</b><span>Keep each line once</span></a>
-                  <a class="mega-all" href="../../#formats">All 58 →</a>
+                  <a href="../../#camelCase"><b>camelCase</b><span data-i18n="mega.camel.d">Names for variables</span></a>
+                  <a href="../../#snakeCase"><b>snake_case</b><span data-i18n="mega.snake.d">Words joined by underscores</span></a>
+                  <a href="../../#ASCIIToBase64"><b data-i18n="mega.base64">Base64 encode</b><span data-i18n="mega.base64.d">Text as Base64</span></a>
+                  <a href="../../#urlEncode"><b data-i18n="mega.url">URL encode</b><span data-i18n="mega.url.d">Text that is safe in a link</span></a>
+                  <a href="../../#text2Morse"><b data-i18n="mega.morse">Text to Morse</b><span data-i18n="mega.morse.d">Dots and dashes</span></a>
+                  <a href="../../#sha256"><b>SHA-256</b><span data-i18n="mega.sha.d">A fingerprint of your text</span></a>
+                  <a href="../../#jwtDecode"><b data-i18n="mega.jwt">JWT decode</b><span data-i18n="mega.jwt.d">Read what a token holds</span></a>
+                  <a href="../../#dedupeLines"><b data-i18n="mega.dedupe">Remove duplicates</b><span data-i18n="mega.dedupe.d">Keep each line once</span></a>
+                  <a class="mega-all" href="../../#formats" data-i18n="nav.all">All 58 →</a>
                 </div>
               </details>
-              <a href="../../#faq">Help</a>
+              <a href="../../help/" data-i18n="nav.help">Help</a>
             </nav>
             <div class="top-actions">
-              <button class="btn btn--small" type="button" data-install><svg class="btn-ico" aria-hidden="true"><use href="#i-install"/></svg>Install app</button>
-              <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Switch to dark theme"><svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
-              <button id="contrastToggleBtn" type="button" class="icon-btn" aria-pressed="false" aria-label="High contrast" title="High contrast"><svg aria-hidden="true"><use href="#i-contrast"/></svg></button>
+              <button class="icon-btn top-install" type="button" data-install data-i18n-attr="aria-label:install.app;title:install.app" aria-label="Install app" title="Install app"><svg aria-hidden="true"><use href="#i-install"/></svg></button>
+              <!-- st:lang -->
+          <luz-lang-switch>
+            <button class="luz-lang-switch__button" type="button" popovertarget="langMenu"><svg class="luz-lang-switch__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5Z"/></svg><span class="sr-only">Language: </span><span class="luz-lang-switch__name">English</span><span class="luz-lang-switch__code" aria-hidden="true">EN</span></button>
+            <nav class="luz-lang-switch__menu" id="langMenu" popover aria-labelledby="langTitle">
+              <p class="luz-lang-switch__title" id="langTitle">Language</p>
+              <ul class="luz-lang-switch__list">
+                <li><a class="luz-lang-switch__link" href="../../t/trim/" hreflang="en" lang="en" dir="ltr" aria-current="page">English</a></li>
+                <li><a class="luz-lang-switch__link" href="../../es/t/trim/" hreflang="es" lang="es" dir="ltr">Español</a></li>
+                <li><a class="luz-lang-switch__link" href="../../ar/t/trim/" hreflang="ar" lang="ar" dir="rtl">العربية</a></li>
+              </ul>
+            </nav>
+          </luz-lang-switch>
+          <!-- /st:lang -->
+              <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Colour mode: light. Switch to dark" title="Colour mode"><svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon-contrast" aria-hidden="true"><use href="#i-contrast"/></svg></button>
             </div>
           </div>
         </header>
@@ -146,9 +192,9 @@
           <p class="sub">Removes the leading and trailing spaces. Type or paste your text in the tool below to convert it instantly.</p>
           <form id="formApp" class="tool" action="">
                       <div class="tool-row">
-                        <span class="tool-from">Text</span>
-                        <span class="tool-to" aria-hidden="true">to</span>
-                        <nav id="stMenu" class="tool-pick" aria-label="Transformer selector"></nav>
+                        <span class="tool-from" data-i18n="tool.from">Text</span>
+                        <span class="tool-to" aria-hidden="true" data-i18n="tool.to">to</span>
+                        <nav id="stMenu" class="tool-pick" data-i18n-attr="aria-label:tool.pick" aria-label="Transformer selector"></nav>
                         <p class="tool-mode">
                           <span class="js-st-titleSelected">No mode selected</span> ·
                           <span class="js-st-descriptionSelected">Select a transformer please</span>
@@ -163,6 +209,8 @@
                             </div>
                             <textarea
                               id="input"
+                              dir="auto"
+                              data-i18n-attr="placeholder:tool.input.ph"
                               placeholder="Type or paste your text…"
                               rows="6"
                               autocapitalize="off"
@@ -180,6 +228,8 @@
                             </div>
                             <textarea
                               id="output"
+                              dir="auto"
+                              data-i18n-attr="placeholder:tool.output.ph"
                               placeholder="The result appears here as you type"
                               rows="6"
                               readonly
@@ -190,10 +240,10 @@
                       </div>
                       <div class="st-actions">
                         <button id="swapBtn" type="button" class="btn btn--ghost btn--small" hidden>
-                          <span aria-hidden="true">⇄</span>&nbsp;Swap
+                          <span aria-hidden="true">⇄</span>&nbsp;<span data-i18n="tool.swap">Swap</span>
                         </button>
-                        <button id="resetInputBtn" type="button" class="btn btn--ghost btn--small">Clear</button>
-                        <button id="copyOutputBtn" type="button" class="btn st-action-primary">Copy result</button>
+                        <button id="resetInputBtn" type="button" class="btn btn--ghost btn--small" data-i18n="tool.clear">Clear</button>
+                        <button id="copyOutputBtn" type="button" class="btn st-action-primary" data-i18n="tool.copy">Copy result</button>
                       </div>
                     </form>
         </div>
@@ -209,7 +259,7 @@
                     <tr><th scope="col">Input</th><th scope="col">Output</th></tr>
                   </thead>
                   <tbody>
-                    <tr><td><code>Hello World</code></td><td><code>Hello World</code></td></tr>
+                    <tr><td><code dir="ltr">Hello World</code></td><td><code dir="ltr">Hello World</code></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -248,33 +298,33 @@
         </div>
       </section>
     </main>
-    <nav class="tabbar" aria-label="Main">
-          <a href="../../#top"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
-          <a href="../../#formats"><svg aria-hidden="true"><use href="#i-grid"/></svg><span>Formats</span></a>
-          <a href="../../#faq"><svg aria-hidden="true"><use href="#i-help"/></svg><span>Help</span></a>
-          <button type="button" data-install><svg aria-hidden="true"><use href="#i-install"/></svg><span>Install</span></button>
+    <nav class="tabbar" data-i18n-attr="aria-label:tab.aria" aria-label="Main">
+          <a href="../../#top"><svg aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="tab.home">Home</span></a>
+          <a href="../../#formats"><svg aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="tab.formats">Formats</span></a>
+          <a href="../../help/"><svg aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="tab.help">Help</span></a>
+          <button type="button" data-install><svg aria-hidden="true"><use href="#i-install"/></svg><span data-i18n="tab.install">Install</span></button>
         </nav>
         <footer class="foot">
           <div class="wrap foot-in">
             <div class="foot-brand">
               <span class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>String Transformer</span></span>
-              <p>Text converters that run in your browser. Your text never leaves your device.</p>
+              <p data-i18n="foot.tagline">Text converters that run in your browser. Your text never leaves your device.</p>
             </div>
-            <nav class="foot-col" aria-label="Formats">
-              <h2>Formats</h2>
+            <nav class="foot-col" data-i18n-attr="aria-label:foot.formats" aria-label="Formats">
+              <h2 data-i18n="foot.formats">Formats</h2>
               <ul>
                 <li><a href="../../#camelCase">camelCase</a></li>
-                <li><a href="../../#ASCIIToBase64">Base64 encode</a></li>
-                <li><a href="../../#urlEncode">URL encode</a></li>
+                <li><a href="../../#ASCIIToBase64" data-i18n="mega.base64">Base64 encode</a></li>
+                <li><a href="../../#urlEncode" data-i18n="mega.url">URL encode</a></li>
                 <li><a href="../../#sha256">SHA-256</a></li>
               </ul>
             </nav>
-            <nav class="foot-col" aria-label="Help">
-              <h2>Help</h2>
+            <nav class="foot-col" data-i18n-attr="aria-label:foot.help" aria-label="Help">
+              <h2 data-i18n="foot.help">Help</h2>
               <ul>
-                <li><a href="../../#faq">Frequent questions</a></li>
-                <li><a href="../../#formats">All formats</a></li>
-                <li><a href="../../#features">Why String Transformer</a></li>
+                <li><a href="../../help/" data-i18n="nav.help">Help</a></li>
+                <li><a href="../../#formats" data-i18n="foot.all">All formats</a></li>
+                <li><a href="../../#features" data-i18n="foot.why">Why String Transformer</a></li>
                 <li><a href="https://github.com/nandomunoz/string-transformer">GitHub</a></li>
               </ul>
             </nav>
