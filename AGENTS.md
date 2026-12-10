@@ -15,7 +15,7 @@ siempre sin dependencias externas. El gestor de paquetes es **pnpm** (fijado
 con `packageManager` en `package.json`); no uses `npm` ni `yarn`. El sistema de diseño es **LUZ**
 (luzds.com, `@luz-ds/tokens`), vendorizado localmente en
 `src/css/vendor/luz/`, no por CDN, con un tema propio encima
-(`src/css/theme-azul.css`, ver [DESIGN.md](DESIGN.md)). No hay otro
+(`src/css/theme-granate.css`, ver [DESIGN.md](DESIGN.md)). No hay otro
 framework ni sistema de diseño CSS.
 
 ## Comandos
@@ -97,29 +97,29 @@ framework ni sistema de diseño CSS.
 
 El aspecto (carácter, piezas, letra, espacios, movimiento) está descrito en
 [DESIGN.md](DESIGN.md). Léelo antes de tocar el CSS. Sigue la estética de
-On-Device AI: azul, limpio y tranquilo, una acción principal por pantalla.
+On-Device AI (limpio y tranquilo), con una paleta granate: una acción principal por pantalla.
 
 - **LUZ es el único sistema de diseño.** `src/css/vendor/luz/luz-tokens.css`
   (copia vendorizada de `@luz-ds/tokens`, con `fonts/serif/` y sus licencias) se
   enlaza con un `<link>` antes de `style.css`. Para actualizarlo, copia de nuevo
   el CSS y las fuentes desde el repo de LUZ; no lo edites a mano.
-- **El tema es nuestro: "azul"** (`src/css/theme-azul.css`), hecho a partir de
+- **El tema es nuestro: "granate"** (`src/css/theme-granate.css`), hecho a partir de
   la plantilla de LUZ (`@luz-ds/core/themes/_template.css`). LUZ no trae temas
   de marca: cada proyecto escribe el suyo, y solo cambia tokens semánticos
   `--luz-*`. **Es el único fichero donde puede haber un hex o un nombre de
   fuente.** Tras tocarlo, pásalo por el comprobador de contraste de LUZ:
-  `node <repo de LUZ>/packages/tokens/bin/luz-tokens.js check-contrast src/css/theme-azul.css`.
+  `node <repo de LUZ>/packages/tokens/bin/luz-tokens.js check-contrast src/css/theme-granate.css`.
 - Los componentes de LUZ se vendorizan igual, uno por fichero, y se enlazan
   junto a los tokens (hoy: `faq.css`, `<luz-faq>` para la página de ayuda y las
   landings, y `lang-switch.css`, `<luz-lang-switch>` para el idioma). Si LUZ ya tiene el componente, úsalo en vez de escribir uno.
 - Entrada única: `style.css` → `src/css/app.css`, que importa el resto:
-  `theme-azul.css` (el tema, siempre el primero), `tokens.css` (alias `--st-*`
+  `theme-granate.css` (el tema, siempre el primero), `tokens.css` (alias `--st-*`
   sobre los tokens `--luz-*`; en la capa de la app nunca escribas un hex ni un
   nombre de fuente, apunta a un alias), `base.css` (reset, tipografía, botones),
   `site.css` (cabecera, menú Formats, hero, rejilla de formatos, las tres
   razones, pie, barra inferior), `command-menu.css`, `seo.css` y `dialog.css`.
   `app.css` contiene la herramienta (`.tool`, paneles, acciones).
-- Tema y modo: `<html data-theme="azul" data-mode="light|dark|high-contrast">`.
+- Tema y modo: `<html data-theme="granate" data-mode="light|dark|high-contrast">`.
   Los escribe el script `st:theme-bootstrap` antes del primer frame y después
   `src/js/modules/site.js`, que guarda el modo en `localStorage` (`st-theme`).
   Sin nada guardado se sigue al sistema (oscuro o más contraste). En la
@@ -130,7 +130,7 @@ On-Device AI: azul, limpio y tranquilo, una acción principal por pantalla.
 - **Un solo botón principal por pantalla** (`.btn`: "Copy result"). Lo demás es
   secundario (`.btn--ghost`). El selector de transformer es un campo, no un
   botón relleno, para no competir con él.
-- La **cabecera** (barra azul marino + iconos SVG) y el **pie** se escriben una
+- La **cabecera** (barra granate + iconos SVG) y el **pie** se escriben una
   sola vez en `index.html`, entre `<!-- st:header -->` / `<!-- st:footer -->`, con
   enlaces a anclas de la home (`#camelCase`, `#features`, `#formats`) y a la
   página de ayuda (`help/`). La barra mide como la de On-Device AI: 1280 px de

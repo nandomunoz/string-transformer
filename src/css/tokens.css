@@ -6,7 +6,7 @@
  * does not define. Never write a hex colour or a font name in the app layer:
  * point at a LUZ token here and use the `--st-*` name.
  *
- * The values come from our LUZ theme, theme-azul.css (`data-theme="azul"`),
+ * The values come from our LUZ theme, theme-granate.css (`data-theme="granate"`),
  * the only file that may hold a hex or a font name.
  *
  * Colour modes: the theme switches on `data-mode` (light | dark |
@@ -43,6 +43,8 @@
   --st-line-strong: var(--luz-input-border); /* control outlines, 3:1 */
 
   /* --- Brand ---------------------------------------------------------- */
+  /* "blue" is the alias's name from the first theme; the colour is the brand's,
+     whatever it is (wine in the granate theme). */
   --st-blue: var(--luz-brand-fill); /* filled controls */
   --st-blue-hover: var(--luz-brand-fill-hover);
   --st-on-blue: var(--luz-text-on-fill);

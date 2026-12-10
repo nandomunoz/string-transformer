@@ -56,8 +56,8 @@ test("the directory section exists and counts the same transformers", () => {
   assert.match(html, new RegExp(`All ${ids.length} \u2192`));
 });
 
-test("one theme, three modes: the page names the azul theme and one button switches the mode", () => {
-  assert.match(html, /<html lang="en" dir="ltr" data-theme="azul" data-langs="[^"]+">/);
+test("one theme, three modes: the page names the granate theme and one button switches the mode", () => {
+  assert.match(html, /<html lang="en" dir="ltr" data-theme="granate" data-langs="[^"]+">/);
   assert.match(html, /id="themeToggleBtn"/);
   for (const icon of ["icon-sun", "icon-moon", "icon-contrast"]) {
     assert.match(html, new RegExp(`<svg class="${icon}"`), `${icon} missing from the mode button`);

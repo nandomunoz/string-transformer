@@ -75,7 +75,7 @@ function pageContext(code, pagePath) {
 /** <html>: language, direction, theme, and where this page is in each language
  *  (the bootstrap script in <head> reads data-langs to follow the browser's). */
 const htmlTag = (ctx) =>
-  `<html lang="${ctx.code}" dir="${LANGUAGES[ctx.code].dir}" data-theme="azul" data-langs="${ctx.languages
+  `<html lang="${ctx.code}" dir="${LANGUAGES[ctx.code].dir}" data-theme="granate" data-langs="${ctx.languages
     .map((language) => `${language.code}:${language.href}`)
     .join(" ")}">`;
 
@@ -256,8 +256,8 @@ ${htmlTag(ctx)}
     <meta name="description" content="${esc(description)}" />
     <link rel="canonical" href="${ctx.url}" />
 ${alternateLinks(ctx)}
-    <meta name="theme-color" content="#0a1a3d" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#0f2f6b" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#3d0b17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#5b1022" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="${root}favicon.svg" />
     <link rel="manifest" href="${root}manifest.json" />
 

@@ -1,6 +1,6 @@
 /* Entry for the app's own CSS (LUZ tokens are linked separately, before it).
-   theme-azul.css is our LUZ theme: it must come first, right after LUZ. */
-@import "theme-azul.css";
+   theme-granate.css is our LUZ theme: it must come first, right after LUZ. */
+@import "theme-granate.css";
 @import "tokens.css";
 @import "base.css";
 @import "site.css";

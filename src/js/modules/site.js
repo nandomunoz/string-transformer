@@ -12,9 +12,9 @@ const TOAST_MS = 6000;
 
 // --- Theme -----------------------------------------------------------------
 
-// The theme is always "azul" (src/css/theme-azul.css); what changes is its
+// The theme is always "granate" (src/css/theme-granate.css); what changes is its
 // mode, which LUZ reads from data-mode: light, dark or high-contrast.
-const THEME_NAME = "azul";
+const THEME_NAME = "granate";
 const MODES = ["light", "dark", "high-contrast"];
 const currentMode = () => document.documentElement.dataset.mode;
 

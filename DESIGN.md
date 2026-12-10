@@ -8,12 +8,13 @@ pantalla nueva no parece de la misma familia que la portada, está mal. Ante la
 duda, copia una pieza que ya exista en vez de inventar otra.
 
 El sistema de diseño es [LUZ](https://luzds.com). Los colores, la letra y las
-sombras salen de nuestro tema de LUZ, `src/css/theme-azul.css`.
+sombras salen de nuestro tema de LUZ, `src/css/theme-granate.css`.
 
 ## Carácter
 
-- **Azul, limpio y tranquilo.** Fondo azul muy claro, tarjetas blancas,
-  cabecera azul marino y un único color de acción (azul).
+- **Granate, limpio y tranquilo.** Fondo rosado muy claro, tarjetas blancas,
+  cabecera granate oscuro y un único color de acción (rojo vino). El rojo de
+  error es más anaranjado (ladrillo), para no confundirlo con el de marca.
 - **Recto.** Esquinas de 4 px como máximo, bordes finos de 1 px, sombras
   suaves. Nada de píldoras ni círculos.
 - **Letra grande y redondeada.** Textos cortos, títulos con mucho peso.
@@ -25,7 +26,7 @@ sombras salen de nuestro tema de LUZ, `src/css/theme-azul.css`.
 ## Variables
 
 Todo color sale de un token `--luz-*` del tema, a través de su alias `--st-*`
-de `src/css/tokens.css`. No escribas colores fijos fuera de `theme-azul.css`.
+de `src/css/tokens.css`. No escribas colores fijos fuera de `theme-granate.css`.
 El tema tiene tres modos: claro, oscuro y contraste alto (`data-mode`).
 
 | Para qué | Alias |
@@ -75,7 +76,7 @@ monoespaciada, porque contienen cadenas que hay que comparar letra a letra.
 
 ## Piezas
 
-- **Botón (`.btn`)**: principal (relleno azul, **solo uno por pantalla**),
+- **Botón (`.btn`)**: principal (relleno granate, **solo uno por pantalla**),
   secundario (`.btn--ghost`: blanco con borde fino, al pasar el ratón marca el
   borde) y pequeño (`.btn--small`). Al pulsar se hunde un poco. Texto: un verbo
   concreto ("Copy result", "Clear"), nunca "OK" ni "Submit".
@@ -83,17 +84,17 @@ monoespaciada, porque contienen cadenas que hay que comparar letra a letra.
   1 px, radio de 4 px y sombra suave. Si se puede pulsar, al pasar el ratón sube
   2 px, pasa a `--st-shadow-hover` y marca el borde.
 - **Campos**: borde `--st-line-strong`, radio de 4 px, texto de 1rem. Al
-  enfocar, borde azul y anillo.
+  enfocar, borde granate y anillo.
 - **Filtros (`.pill`)**: botones con `aria-pressed`; el activo va relleno de
-  azul. En móvil se desplazan en horizontal, sin barra visible.
+  granate. En móvil se desplazan en horizontal, sin barra visible.
 - **Etiqueta (`.tag`)**: el grupo de cada formato, pequeña y neutra.
 - **Ventana**: `<dialog>` nativo (`dialog.css`). No crees otra.
 
 ## Navegación
 
-- **Ordenador (desde 768 px):** barra azul marino fija de 64 px con el logo a
+- **Ordenador (desde 768 px):** barra granate fija de 64 px con el logo a
   un lado y, **centrados en la barra**, **Formats ▾** (desplegable con los más
-  usados) y **Help** (página aparte). La página en uso lleva un subrayado azul
+  usados) y **Help** (página aparte). La página en uso lleva un subrayado rosa
   claro de 2 px. Al otro lado, tres botones de icono, sin ninguno relleno: instalar, el idioma
   (`<luz-lang-switch>`: un globo y el código, EN · ES · AR) y el botón de modo (un solo botón: claro → oscuro →
   contraste alto; el icono enseña el modo en uso).
