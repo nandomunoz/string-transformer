@@ -197,7 +197,7 @@ function renderTransformerPage({
   const metaDescription = `${entry.description}. Free, instant, and works offline — nothing leaves your browser.`;
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="azul">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -205,8 +205,8 @@ function renderTransformerPage({
     <title>${esc(pageTitle)} | String Transformer</title>
     <meta name="description" content="${esc(metaDescription)}" />
     <link rel="canonical" href="${BASE_URL}t/${slug}/" />
-    <meta name="theme-color" content="#1c1712" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a1a3d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0f2f6b" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
     <link rel="manifest" href="../../manifest.json" />
 

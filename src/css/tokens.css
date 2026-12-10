@@ -6,24 +6,30 @@
  * does not define. Never write a hex colour or a font name in the app layer:
  * point at a LUZ token here and use the `--st-*` name.
  *
- * Colour modes: LUZ switches on `data-theme` (light | dark) on <html>, which
- * the inline bootstrap in <head> and src/js/modules/site.js write. Every alias
- * below resolves on <html>, so they follow the mode with no extra rules.
+ * The values come from our LUZ theme, theme-azul.css (`data-theme="azul"`),
+ * the only file that may hold a hex or a font name.
+ *
+ * Colour modes: the theme switches on `data-mode` (light | dark |
+ * high-contrast) on <html>, which the inline bootstrap in <head> and
+ * src/js/modules/site.js write. Every alias below resolves on <html>, so they
+ * follow the mode with no extra rules.
  */
 
 :root,
-[data-theme="light"] {
+[data-mode="light"],
+[data-mode="high-contrast"] {
   color-scheme: light;
 }
 
-[data-theme="dark"] {
+[data-mode="dark"] {
   color-scheme: dark;
 }
 
 :root {
   /* --- Surfaces ------------------------------------------------------- */
   --st-paper: var(--luz-surface-page); /* page background */
-  --st-paper-2: var(--luz-surface-hover); /* bands, the result panel */
+  --st-paper-2: var(--luz-surface-muted); /* bands, the result panel */
+  --st-hover: var(--luz-surface-hover);
   --st-white: var(--luz-surface); /* cards, fields, menus */
   --st-field: var(--luz-input-bg);
 
@@ -77,19 +83,33 @@
   --st-space-xl: clamp(2rem, 1.4rem + 3vw, 3.5rem);
   --st-gutter: clamp(1rem, 4vw, 3rem);
 
-  /* --- Shape: LUZ is square-cornered, with hard offset shadows ------------ */
-  --st-radius-sm: var(--luz-radius-sm);
-  --st-radius: var(--luz-radius-sm);
-  --st-hard-shadow: 0.5rem 0.5rem 0 var(--st-blue);
-  --st-hard-shadow-sm: 0.35rem 0.35rem 0 var(--st-blue);
+  /* --- Shape: 4px corners at most, thin lines and soft shadows ------------ */
+  --st-radius-sm: var(--luz-radius-md);
+  --st-radius: var(--luz-radius-md);
+  --st-shadow: var(--luz-shadow-sm); /* cards at rest */
+  --st-shadow-hover: var(--luz-shadow-md); /* a raised card */
+  --st-shadow-pop: var(--luz-shadow-lg); /* menus and dialogs */
   --st-scrim: var(--luz-scrim);
 
   /* --- Layout --------------------------------------------------------- */
-  --st-content-width: 74rem;
+  --st-content-width: 70rem; /* 1120px */
+  --st-narrow-width: 47.5rem; /* 760px: the tool and reading columns */
   /* WCAG 2.2 target-size minimum; also the comfortable thumb target. */
   --st-tap-target: 2.75rem;
+  /* The phone's bottom bar (site.css); 0 from 48em, where it is hidden. */
+  --st-tabbar-h: calc(3.95rem + env(safe-area-inset-bottom));
+  /* Control heights: small, normal and large. */
+  --st-control-sm: 2.5rem;
+  --st-control: 3rem;
+  --st-control-lg: 3.5rem;
 
   /* --- Motion: LUZ's own tokens, which prefers-reduced-motion zeroes ------ */
   --st-ease: var(--luz-easing-standard);
   --st-duration: var(--luz-duration-base);
+}
+
+@media (width >= 48em) {
+  :root {
+    --st-tabbar-h: 0rem;
+  }
 }

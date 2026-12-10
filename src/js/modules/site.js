@@ -1,5 +1,5 @@
 // Site chrome behaviour shared by every page (home, generated landing pages,
-// the hub): the colour theme, the Convert menu and the Install buttons. It
+// the hub): the colour mode, the Formats menu and the Install buttons. It
 // touches only the header/footer markup, never the tool, so a page without the
 // form (the hub) still gets a working header.
 
@@ -8,46 +8,71 @@ const TOAST_MS = 6000;
 
 // --- Theme -----------------------------------------------------------------
 
-const applyTheme = (button, theme) => {
-  document.documentElement.dataset.theme = theme;
-  if (!button) return;
-  button.setAttribute("aria-pressed", String(theme === "light"));
-  button.setAttribute(
-    "aria-label",
-    theme === "light" ? "Switch to dark theme" : "Switch to light theme"
-  );
-};
+// The theme is always "azul" (src/css/theme-azul.css); what changes is its
+// mode, which LUZ reads from data-mode: light, dark or high-contrast.
+const THEME_NAME = "azul";
+const MODES = ["light", "dark", "high-contrast"];
+const HIGH_CONTRAST = "high-contrast";
 
-const readStoredTheme = () => {
+const currentMode = () => document.documentElement.dataset.mode;
+
+const systemMode = () =>
+  window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+const readStoredMode = () => {
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY);
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    return MODES.includes(stored) ? stored : null;
   } catch {
     // Private mode / storage disabled: fall back to the system preference.
     return null;
   }
 };
 
-function initTheme() {
-  const button = document.querySelector("#themeToggleBtn");
-  // The inline bootstrap in <head> already painted the right theme; this only
-  // takes ownership of it and falls back to the OS preference on first visit.
-  const systemTheme = window.matchMedia("(prefers-color-scheme: light)").matches
-    ? "light"
-    : "dark";
-  applyTheme(button, readStoredTheme() || document.documentElement.dataset.theme || systemTheme);
+const storeMode = (mode) => {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // Nothing to do: the mode still applies for this session.
+  }
+};
 
-  button?.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    applyTheme(button, next);
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Nothing to do: the theme still applies for this session.
-    }
+function initTheme() {
+  const themeButton = document.querySelector("#themeToggleBtn");
+  const contrastButton = document.querySelector("#contrastToggleBtn");
+  // Where the contrast button goes back to when it is switched off.
+  let baseMode = systemMode();
+
+  const apply = (mode) => {
+    document.documentElement.dataset.theme = THEME_NAME;
+    document.documentElement.dataset.mode = mode;
+    if (mode !== HIGH_CONTRAST) baseMode = mode;
+    // The theme button names what a click does: it offers the other mode.
+    themeButton?.setAttribute(
+      "aria-label",
+      mode === "dark" ? "Switch to light theme" : "Switch to dark theme"
+    );
+    contrastButton?.setAttribute("aria-pressed", String(mode === HIGH_CONTRAST));
+  };
+
+  // The inline bootstrap in <head> already painted the right mode; this only
+  // takes ownership of it.
+  apply(readStoredMode() || currentMode() || systemMode());
+
+  themeButton?.addEventListener("click", () => {
+    const next = currentMode() === "dark" ? "light" : "dark";
+    apply(next);
+    storeMode(next);
+  });
+
+  contrastButton?.addEventListener("click", () => {
+    const next = currentMode() === HIGH_CONTRAST ? baseMode : HIGH_CONTRAST;
+    apply(next);
+    storeMode(next);
   });
 }
 
-// --- Convert menu ----------------------------------------------------------
+// --- Formats menu ----------------------------------------------------------
 
 // The menu is a native <details>, so it opens with no script; this only closes
 // it on an outside click or Escape.

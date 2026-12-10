@@ -1,6 +1,6 @@
-// Guards for the hand-written parts of index.html: the counters, the menu and
-// footer links and the promo bar are typed by hand, so these tests keep them
-// in step with the transformer registry.
+// Guards for the hand-written parts of index.html: the counters and the menu
+// and footer links are typed by hand, so these tests keep them in step with
+// the transformer registry.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -19,12 +19,6 @@ test("the counters match the registry", () => {
   assert.ok(counter, "counter line not found");
   assert.equal(Number(counter[1]), ids.length);
   assert.equal(Number(counter[2]), groups.size);
-
-  const tally = [...html.matchAll(/<dt>(Transformers|Groups)<\/dt><dd>(\d+)<\/dd>/g)];
-  assert.deepEqual(Object.fromEntries(tally.map(([, label, value]) => [label, Number(value)])), {
-    Transformers: ids.length,
-    Groups: groups.size,
-  });
 });
 
 test("the whole site is one page: no link leaves index.html for another page", () => {
@@ -52,13 +46,25 @@ test("the directory section exists and counts the same transformers", () => {
   assert.match(html, /id="directory"/);
   assert.match(html, /<label[^>]*for="dirSearch"/);
   assert.match(html, /id="dirSearch"/);
+  assert.match(html, /id="dirFilters"/);
   assert.match(html, new RegExp(`All <em>${ids.length} formats</em>`));
   assert.match(html, new RegExp(`All ${ids.length} \u2192`));
 });
 
+test("one theme, three modes: the page names the azul theme and offers both switches", () => {
+  assert.match(html, /<html lang="en" data-theme="azul">/);
+  assert.match(html, /id="themeToggleBtn"/);
+  assert.match(html, /id="contrastToggleBtn"/);
+});
+
+test("the phone's bottom bar travels with the footer to every generated page", () => {
+  const footer = html.slice(html.indexOf("<!-- st:footer -->"), html.indexOf("<!-- /st:footer -->"));
+  assert.match(footer, /<nav class="tabbar"/);
+});
+
 test("the FAQ section sits last, before the footer, and matches its JSON-LD", () => {
   const faqAt = html.indexOf('id="faq"');
-  assert.ok(faqAt > html.indexOf('aria-label="In numbers"'), "FAQ must come after the tally");
+  assert.ok(faqAt > html.indexOf('id="features"'), "FAQ must come after the reasons");
   assert.ok(faqAt < html.indexOf("<!-- st:footer -->"), "FAQ must come before the footer");
 
   const shown = [...html.matchAll(/<summary class="luz-faq__question">([^<]+)<\/summary>/g)].map((m) =>
