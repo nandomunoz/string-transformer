@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" dir="ltr" data-theme="azul" data-langs="en:../../../t/reverse-text/ es:../../../es/t/reverse-text/ ar:../../../ar/t/reverse-text/">
+<html lang="es" dir="ltr" data-theme="granate" data-langs="en:../../../t/reverse-text/ es:../../../es/t/reverse-text/ ar:../../../ar/t/reverse-text/">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -11,8 +11,8 @@
     <link rel="alternate" hreflang="es" href="https://nandomunoz.github.io/string-transformer/es/t/reverse-text/" />
     <link rel="alternate" hreflang="ar" href="https://nandomunoz.github.io/string-transformer/ar/t/reverse-text/" />
     <link rel="alternate" hreflang="x-default" href="https://nandomunoz.github.io/string-transformer/t/reverse-text/" />
-    <meta name="theme-color" content="#0a1a3d" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#0f2f6b" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#3d0b17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#5b1022" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
     <link rel="manifest" href="../../../manifest.json" />
 
@@ -36,7 +36,7 @@
           //    follows the browser's languages (English when none of them is ours);
           //    a choice made with the language switch (src/js/modules/site.js stores
           //    it) is kept. Following means going to that page.
-          // 2. Colour mode of the theme ("azul", our LUZ theme): the stored choice,
+          // 2. Colour mode of the theme ("granate", our LUZ theme): the stored choice,
           //    or else the system's (more contrast, dark or light), so a reload
           //    never flashes the wrong palette. site.js owns it from then on.
           (function () {
@@ -69,7 +69,7 @@
               else if (window.matchMedia("(prefers-contrast: more)").matches) mode = "high-contrast";
               else if (window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
             } catch (err) {}
-            root.dataset.theme = "azul";
+            root.dataset.theme = "granate";
             root.dataset.mode = mode;
           })();
         </script>
