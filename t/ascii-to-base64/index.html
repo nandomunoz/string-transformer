@@ -133,6 +133,9 @@
     <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
           <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" style="fill: var(--luz-sidebar-logo-bg)"/><path d="M14 24h26l-7-7M50 40H24l7 7" style="stroke: var(--st-on-blue)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
           <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16.5v3h15v-3"/></symbol>
+          <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H6.5v17h11V7zM14 3.5V7h3.5"/></symbol>
+          <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4M20 16H6l4 4"/></symbol>
+          <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
           <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
           <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
           <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
@@ -192,21 +195,17 @@
           <p class="sub">Encodes text to Base64. Type or paste your text in the tool below to convert it instantly.</p>
           <form id="formApp" class="tool" action="">
                       <div class="tool-row">
-                        <span class="tool-from" data-i18n="tool.from">Text</span>
-                        <span class="tool-to" aria-hidden="true" data-i18n="tool.to">to</span>
                         <nav id="stMenu" class="tool-pick" data-i18n-attr="aria-label:tool.pick" aria-label="Transformer selector"></nav>
-                        <p class="tool-mode">
-                          <span class="js-st-titleSelected">No mode selected</span> ·
-                          <span class="js-st-descriptionSelected">Select a transformer please</span>
-                        </p>
                       </div>
                       <div class="st-panels-frame">
                         <div class="st-panels">
                           <section class="st-panel">
                             <div class="st-panel-head">
                               <label class="st-panel-label" for="input">Input</label>
-                              <small class="st-char-count" id="inputCount">0 characters</small>
+                              <button class="st-panel-btn" type="button" id="openFileBtn"><svg aria-hidden="true"><use href="#i-file"/></svg><span data-i18n="tool.open">Open file</span></button>
+                              <input type="file" id="fileInput" hidden />
                             </div>
+                            <div class="st-field">
                             <textarea
                               id="input"
                               dir="auto"
@@ -218,14 +217,22 @@
                               spellcheck="false"
                               aria-describedby="formatAlert"
                             ></textarea>
+                            <small class="st-char-count" id="inputCount">0 characters</small>
+                            </div>
+                            <p class="st-file" id="fileInfo" hidden><span class="st-file-name" dir="auto"></span><button type="button" id="fileRemoveBtn" data-i18n-attr="aria-label:file.remove;title:file.remove" aria-label="Remove the file" title="Remove the file"><svg aria-hidden="true"><use href="#i-close"/></svg></button></p>
+                            <p class="st-alert" role="alert" id="fileAlert" hidden></p>
                             <p class="st-suggestion" id="formatSuggestion" hidden></p>
                             <p class="st-alert" role="alert" id="formatAlert" tabindex="-1" hidden></p>
                           </section>
+                          <div class="st-swap">
+                            <button id="swapBtn" type="button" class="st-swap-btn" disabled><svg aria-hidden="true"><use href="#i-swap"/></svg><span class="sr-only" data-i18n="tool.swap">Swap</span></button>
+                          </div>
                           <section class="st-panel st-panel--output">
                             <div class="st-panel-head">
                               <label class="st-panel-label" for="output">Output</label>
-                              <small class="st-char-count" id="outputCount">0 characters</small>
+                              <button class="st-panel-btn" type="button" id="downloadBtn" hidden><svg aria-hidden="true"><use href="#i-install"/></svg><span data-i18n="tool.download">Download</span></button>
                             </div>
+                            <div class="st-field">
                             <textarea
                               id="output"
                               dir="auto"
@@ -235,13 +242,12 @@
                               readonly
                               aria-live="polite"
                             ></textarea>
+                            <small class="st-char-count" id="outputCount">0 characters</small>
+                            </div>
                           </section>
                         </div>
                       </div>
                       <div class="st-actions">
-                        <button id="swapBtn" type="button" class="btn btn--ghost btn--small" hidden>
-                          <span aria-hidden="true">⇄</span>&nbsp;<span data-i18n="tool.swap">Swap</span>
-                        </button>
                         <button id="resetInputBtn" type="button" class="btn btn--ghost btn--small" data-i18n="tool.clear">Clear</button>
                         <button id="copyOutputBtn" type="button" class="btn st-action-primary" data-i18n="tool.copy">Copy result</button>
                       </div>
