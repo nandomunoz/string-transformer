@@ -80,6 +80,12 @@ code {
   font-size: 0.85em;
 }
 
+/* Arabic: letter spacing breaks the joins of the script, wherever a rule set
+   it. The text itself falls back to the system's Arabic face. */
+:root:lang(ar) * {
+  letter-spacing: 0;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -137,7 +143,7 @@ button {
   position: fixed;
   z-index: 100;
   top: var(--st-space-xs);
-  left: var(--st-space-xs);
+  inset-inline-start: var(--st-space-xs);
   padding: 0.6rem 1rem;
   background-color: var(--st-ink);
   color: var(--st-paper);

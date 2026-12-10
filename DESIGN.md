@@ -64,7 +64,9 @@ monoespaciada, porque contienen cadenas que hay que comparar letra a letra.
 
 ## Espacios y rejilla
 
-- Contenedor: `.wrap` (1120 px) y `.wrap--narrow` (760 px).
+- Contenedor, el mismo que On-Device AI: `.wrap` (1120 px) y `.wrap--narrow`
+  (760 px), con 1rem a cada lado en todos los anchos. La barra de arriba llega
+  a 1280 px.
 - Entre tarjetas, 0.75–1rem. Entre secciones, 3.5rem.
 - Relleno de tarjeta: 1.25rem en móvil, 1.5rem desde 768 px.
 - **Puntos de corte:** 48em / 768 px (desaparece la barra inferior, aparece el
@@ -89,10 +91,13 @@ monoespaciada, porque contienen cadenas que hay que comparar letra a letra.
 
 ## Navegación
 
-- **Ordenador (desde 768 px):** barra azul marino fija con el logo y
-  **Formats ▾** (desplegable con los más usados) y **Help**. A la derecha,
-  **Install app** y los botones de claro/oscuro y contraste alto.
-- **Móvil:** arriba solo el logo y los dos botones de modo. Abajo, barra fija
+- **Ordenador (desde 768 px):** barra azul marino fija de 64 px con el logo a
+  un lado y, **centrados en la barra**, **Formats ▾** (desplegable con los más
+  usados) y **Help** (página aparte). La página en uso lleva un subrayado azul
+  claro de 2 px. Al otro lado, tres botones de icono, sin ninguno relleno: instalar, el idioma
+  (`<luz-lang-switch>`: un globo y el código, EN · ES · AR) y el botón de modo (un solo botón: claro → oscuro →
+  contraste alto; el icono enseña el modo en uso).
+- **Móvil:** arriba (56 px) solo el logo, el globo del idioma y el botón de modo. Abajo, barra fija
   con **Home · Formats · Help · Install**, con icono y texto. La acción de la
   herramienta se queda pegada justo encima mientras se escribe.
 

@@ -21,10 +21,10 @@ framework ni sistema de diseño CSS.
 ## Comandos
 
 - Servir en local: `pnpm serve` (`pnpm dlx serve .`)
-- Tests: `pnpm test` (`node --test`, 90 tests en ficheros `*.test.js`
+- Tests: `pnpm test` (`node --test`, 96 tests en ficheros `*.test.js`
   co-localizados junto a cada módulo)
-- Generar páginas SEO: `pnpm build:seo` (regenera `t/`, `sitemap.xml`,
-  `robots.txt` — todo gitignored, se regenera en cada deploy de CI)
+- Generar páginas: `pnpm build:seo` (regenera `t/`, `help/`, `es/`, `ar/`,
+  `sitemap.xml` y `robots.txt`; se commitean, ver Convenciones)
 - CLI: `node bin/cli.js <mode> "texto"` o `pnpm dlx string-transformer <mode> "texto"`
 
 ## Arquitectura
@@ -110,8 +110,8 @@ On-Device AI: azul, limpio y tranquilo, una acción principal por pantalla.
   fuente.** Tras tocarlo, pásalo por el comprobador de contraste de LUZ:
   `node <repo de LUZ>/packages/tokens/bin/luz-tokens.js check-contrast src/css/theme-azul.css`.
 - Los componentes de LUZ se vendorizan igual, uno por fichero, y se enlazan
-  junto a los tokens (hoy: `faq.css`, `<luz-faq>` para el FAQ de la home y de
-  las landings). Si LUZ ya tiene el componente, úsalo en vez de escribir uno.
+  junto a los tokens (hoy: `faq.css`, `<luz-faq>` para la página de ayuda y las
+  landings, y `lang-switch.css`, `<luz-lang-switch>` para el idioma). Si LUZ ya tiene el componente, úsalo en vez de escribir uno.
 - Entrada única: `style.css` → `src/css/app.css`, que importa el resto:
   `theme-azul.css` (el tema, siempre el primero), `tokens.css` (alias `--st-*`
   sobre los tokens `--luz-*`; en la capa de la app nunca escribas un hex ni un
@@ -122,8 +122,9 @@ On-Device AI: azul, limpio y tranquilo, una acción principal por pantalla.
 - Tema y modo: `<html data-theme="azul" data-mode="light|dark|high-contrast">`.
   Los escribe el script `st:theme-bootstrap` antes del primer frame y después
   `src/js/modules/site.js`, que guarda el modo en `localStorage` (`st-theme`).
-  En la primera visita se sigue al sistema (oscuro o más contraste). En la
-  cabecera hay dos botones: sol/luna y contraste alto.
+  Sin nada guardado se sigue al sistema (oscuro o más contraste). En la
+  cabecera hay **un solo botón** para los tres modos: cada clic pasa de claro a
+  oscuro, a contraste alto y vuelta, y su icono enseña el modo en uso.
 - Forma: radio de 4 px como máximo, bordes finos de 1 px y sombras suaves
   (`--st-shadow`, `--st-shadow-hover`, `--st-shadow-pop`). Nada de píldoras.
 - **Un solo botón principal por pantalla** (`.btn`: "Copy result"). Lo demás es
@@ -131,18 +132,45 @@ On-Device AI: azul, limpio y tranquilo, una acción principal por pantalla.
   botón relleno, para no competir con él.
 - La **cabecera** (barra azul marino + iconos SVG) y el **pie** se escriben una
   sola vez en `index.html`, entre `<!-- st:header -->` / `<!-- st:footer -->`, con
-  enlaces a anclas de la home (`#camelCase`, `#features`, `#formats`, `#faq`). La
+  enlaces a anclas de la home (`#camelCase`, `#features`, `#formats`) y a la
+  página de ayuda (`help/`). La barra mide como la de On-Device AI: 1280 px de
+  ancho máximo, 56 px de alto (64 px desde `48em`), el menú centrado en la
+  barra y la página en uso subrayada (`aria-current="page"`). La
   **barra inferior del móvil** (`.tabbar`: Home · Formats · Help · Install) va
   dentro del bloque `st:footer`, así llega también a las landings. El generador
   SEO extrae ambos bloques y antepone el camino a la raíz (`rebaseLinks`).
-  **Todo el sitio es una sola página**: el directorio de formatos es la sección
+  **La herramienta es una sola página**: el directorio de formatos es la sección
   `#formats` de la home (`src/js/modules/directory.js` pinta una tarjeta por
-  transformer y los filtros por grupo desde el registro) y un clic en `#<id>`
+  transformer y los filtros por grupo desde el registro; enseña 12 y un botón
+  "Show more" añade otras 12) y un clic en `#<id>`
   carga ese transformer y lleva a la herramienta (handler delegado en `app.js`).
   Las páginas `t/<slug>/` son solo landings SEO que salen del sitemap; la
   interfaz nunca enlaza a ellas salvo los relacionados de cada landing.
+  La **ayuda** es una página aparte (`help/`, generada desde
+  `src/js/data/faq.js`, con buscador en `src/js/modules/help.js`).
   `site.test.js` comprueba que los enlaces de `index.html` son anclas válidas y
   que los contadores (58 / 8) coinciden con el registro.
+- **Contenedor**, el de On-Device AI: `.wrap` mide 1120 px como máximo y
+  `.wrap--narrow` 760 px, los dos con 1rem a cada lado (`--st-gutter`).
+- **Idiomas: inglés (por defecto, en la raíz), español (`es/`) y árabe (`ar/`,
+  de derecha a izquierda).** Una página por idioma, con su URL y sus `hreflang`.
+  - Los textos viven en `src/js/data/i18n/{en,es,ar}.js` (mismas claves en los
+    tres; hay tests que lo comprueban). `src/js/i18n.js` da `i18n` (`t`, `tn`,
+    `msg`, `faq`…) según el `<html lang>` de la página; el JS nunca escribe un
+    texto visible a mano.
+  - `index.html` se escribe en inglés y marca cada texto con `data-i18n="clave"`
+    (o `data-i18n-attr="atributo:clave"`). El generador lo traduce con
+    `scripts/localise.mjs` y escribe `es/index.html` y `ar/index.html`. Si
+    cambias un texto de `index.html`, cámbialo también en `en.js` (un test lo
+    compara) y tradúcelo en `es.js` y `ar.js`.
+  - El selector es `<luz-lang-switch>`, entre `<!-- st:lang -->`. Guarda la
+    elección en `localStorage` (`st-lang`). Sin elección guardada, el script
+    `st:theme-bootstrap` lleva a la página del idioma del navegador
+    (`navigator.languages`) si existe; si no, se queda en la que se abrió.
+  - Para el árabe usa siempre propiedades lógicas (`inline-start`,
+    `text-align: start`); nada de `left`/`right` salvo para centrar.
+- El service worker no se registra en `localhost` (y se borra si lo había),
+  para que al desarrollar siempre se vea el último cambio.
 - `src/js/modules/site.js` (`initSite`): modo de color, menú Formats y botones
   Install, para toda página con cabecera, tenga o no la herramienta.
 - Mobile-first. El layout de los dos paneles usa **container queries** sobre
@@ -174,7 +202,7 @@ On-Device AI: azul, limpio y tranquilo, una acción principal por pantalla.
 - Estado de la app: el transformer activo vive en `window.transformerId` vía
   el wrapper `transformerStatus` de `app.js`; se sincroniza con el hash de la
   URL (deep links, reutilizado por las páginas SEO).
-- `t/`, `sitemap.xml`, `robots.txt` son build output — no se editan a mano, se
+- `t/`, `help/`, `es/`, `ar/`, `sitemap.xml`, `robots.txt` son build output — no se editan a mano, se
   regeneran con `pnpm build:seo`. **Sí se commitean**: GitHub Pages sirve
   directamente de la rama y no hay workflow de CI que los genere, así que sin
   ellos las 58 landing pages no existen en producción. Si algún día se añade

@@ -1,3 +1,5 @@
+import { i18n } from "../i18n.js";
+
 const FEEDBACK_MS = 2000;
 
 const copyValue = ({ btn, outputCopy }) => {
@@ -21,10 +23,10 @@ const copyValue = ({ btn, outputCopy }) => {
 
     navigator.clipboard
       .writeText(outputValue)
-      .then(() => showFeedback("Copied ✓"))
+      .then(() => showFeedback(i18n.t("copy.done")))
       .catch((err) => {
         console.error("Error clipboard: ", err);
-        showFeedback("Copy failed");
+        showFeedback(i18n.t("copy.failed"));
       });
   };
 

@@ -8,6 +8,8 @@
 // the `is-open` class; the JS here only adds the behaviour the overlay needs —
 // scroll locking, an explicit close affordance and autofocus.
 
+import { i18n } from "../i18n.js";
+
 // Keep in sync with the breakpoint in command-menu.css.
 const OVERLAY_QUERY = "(width < 48em)";
 
@@ -40,7 +42,7 @@ function createCommandMenu({ container, transformers, msg, onSelect }) {
 
   const search = document.createElement("input");
   search.type = "search";
-  search.placeholder = "Search a transformer…";
+  search.placeholder = i18n.t("menu.placeholder");
   search.autocomplete = "off";
   search.setAttribute("role", "combobox");
   search.setAttribute("aria-expanded", "false");
@@ -51,7 +53,7 @@ function createCommandMenu({ container, transformers, msg, onSelect }) {
   const labelEl = document.createElement("label");
   labelEl.htmlFor = "transformerSearch";
   labelEl.className = "sr-only";
-  labelEl.textContent = "Search a transformer";
+  labelEl.textContent = i18n.t("menu.label");
 
   // Purely visual affordance so the control reads as "a dropdown" at a glance,
   // not just a plain search box, before the user interacts with it.
@@ -65,13 +67,13 @@ function createCommandMenu({ container, transformers, msg, onSelect }) {
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
   closeBtn.className = "command-menu-close";
-  closeBtn.textContent = "Cancel";
+  closeBtn.textContent = i18n.t("menu.cancel");
 
   const listbox = document.createElement("ul");
   listbox.id = "transformerListbox";
   listbox.className = "command-menu-list";
   listbox.setAttribute("role", "listbox");
-  listbox.setAttribute("aria-label", "Transformers");
+  listbox.setAttribute("aria-label", i18n.t("menu.list"));
   listbox.hidden = true;
 
   field.append(search, chevron, closeBtn);
@@ -105,7 +107,7 @@ function createCommandMenu({ container, transformers, msg, onSelect }) {
       const heading = document.createElement("li");
       heading.className = "command-menu-category";
       heading.setAttribute("role", "presentation");
-      heading.textContent = category;
+      heading.textContent = i18n.category(category);
       listbox.appendChild(heading);
 
       matches.forEach((item) => {
@@ -132,7 +134,7 @@ function createCommandMenu({ container, transformers, msg, onSelect }) {
       const empty = document.createElement("li");
       empty.className = "command-menu-empty";
       empty.setAttribute("role", "presentation");
-      empty.textContent = "No transformer matches your search.";
+      empty.textContent = i18n.t("menu.empty");
       listbox.appendChild(empty);
     }
 

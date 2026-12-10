@@ -35,7 +35,8 @@
   width: 100%;
   height: var(--st-control);
   margin: 0;
-  padding: 0 2.25rem 0 0.85rem;
+  padding-block: 0;
+  padding-inline: 0.85rem 2.25rem;
   border-radius: var(--st-radius);
   border: 1px solid var(--st-line-strong);
   background-color: var(--st-field);
@@ -67,7 +68,7 @@
 
 .command-menu-chevron {
   position: absolute;
-  right: 0.9rem;
+  inset-inline-end: 0.9rem;
   display: flex;
   align-items: center;
   pointer-events: none;
@@ -87,7 +88,8 @@
   width: auto;
   min-width: var(--st-tap-target);
   min-height: var(--st-tap-target);
-  margin: 0 0 0 var(--st-space-xs);
+  margin: 0;
+  margin-inline-start: var(--st-space-xs);
   padding: 0 var(--st-space-sm);
   border: none;
   background: none;
@@ -163,7 +165,7 @@
   flex-shrink: 0;
   width: 1.1em;
   font-size: var(--st-text-sm);
-  text-align: right;
+  text-align: end;
   opacity: 0;
 }
 

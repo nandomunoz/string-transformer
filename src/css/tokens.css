@@ -81,7 +81,7 @@
   --st-space-md: 1rem;
   --st-space-lg: clamp(1.25rem, 0.9rem + 1.6vw, 2rem);
   --st-space-xl: clamp(2rem, 1.4rem + 3vw, 3.5rem);
-  --st-gutter: clamp(1rem, 4vw, 3rem);
+  --st-gutter: 1rem;
 
   /* --- Shape: 4px corners at most, thin lines and soft shadows ------------ */
   --st-radius-sm: var(--luz-radius-md);
@@ -92,7 +92,9 @@
   --st-scrim: var(--luz-scrim);
 
   /* --- Layout --------------------------------------------------------- */
-  --st-content-width: 70rem; /* 1120px */
+  --st-content-width: 70rem; /* 1120px, gutters included */
+  --st-bar-width: 80rem; /* 1280px: the header runs a little wider */
+  --st-bar-h: 3.5rem; /* 4rem from 48em */
   --st-narrow-width: 47.5rem; /* 760px: the tool and reading columns */
   /* WCAG 2.2 target-size minimum; also the comfortable thumb target. */
   --st-tap-target: 2.75rem;
@@ -111,5 +113,6 @@
 @media (width >= 48em) {
   :root {
     --st-tabbar-h: 0rem;
+    --st-bar-h: 4rem;
   }
 }

@@ -73,7 +73,8 @@ html.modal-is-closing #pwdDialog {
   gap: var(--st-space-md);
   /* The head of the window: a tinted strip, edge to edge. */
   margin: calc(var(--st-space-lg) * -1) calc(var(--st-space-lg) * -1) 0;
-  padding: var(--st-space-sm) var(--st-space-sm) var(--st-space-sm) var(--st-space-lg);
+  padding-block: var(--st-space-sm);
+  padding-inline: var(--st-space-lg) var(--st-space-sm);
   border-bottom: 1px solid var(--st-line);
   background-color: var(--st-blue-soft);
 }

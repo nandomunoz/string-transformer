@@ -8,7 +8,13 @@
 // the search box (#dirSearch), which matches the title, the id, the
 // description and the group name, so "encoding" shows the whole group.
 
+import { i18n } from "../i18n.js";
+
+// The filter that shows every group. Groups are keyed by their English name
+// (msg.js); only what is painted is translated.
 const ALL = "All";
+// How many cards show at first, and how many more each "Show more" adds.
+const PAGE_SIZE = 12;
 
 function createDirectory({ container, transformers, msg }) {
   if (!container) return;
@@ -32,7 +38,7 @@ function createDirectory({ container, transformers, msg }) {
 
     const tag = document.createElement("span");
     tag.className = "tag";
-    tag.textContent = category;
+    tag.textContent = i18n.category(category);
     const title = document.createElement("h3");
     title.textContent = entry.title;
     const description = document.createElement("p");
@@ -42,7 +48,9 @@ function createDirectory({ container, transformers, msg }) {
     item.appendChild(link);
     fragment.appendChild(item);
 
-    const haystack = [entry.title, id, entry.description || "", category].join(" ").toLowerCase();
+    const haystack = [entry.title, id, entry.description || "", category, i18n.category(category)]
+      .join(" ")
+      .toLowerCase();
     return { item, category, haystack };
   });
 
@@ -51,6 +59,16 @@ function createDirectory({ container, transformers, msg }) {
   container.classList.add("is-entering");
 
   let activeCategory = ALL;
+  // How many of the matching cards are on show; a new filter starts over.
+  let limit = PAGE_SIZE;
+
+  // "Show more": only there while some matching cards are still folded away.
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "btn btn--ghost tools-more";
+  more.textContent = i18n.t("dir.more");
+  more.hidden = true;
+  container.after(more);
 
   function applyFilter() {
     const needle = searchInput ? searchInput.value.trim().toLowerCase() : "";
@@ -60,16 +78,18 @@ function createDirectory({ container, transformers, msg }) {
       const match =
         (activeCategory === ALL || category === activeCategory) &&
         (needle === "" || haystack.includes(needle));
-      item.hidden = !match;
       if (match) total += 1;
+      item.hidden = !match || total > limit;
     });
+
+    more.hidden = total <= limit;
 
     if (needle === "" && activeCategory === ALL) {
       status.textContent = "";
     } else if (total === 0) {
-      status.textContent = "No format matches. Try another word or pick All.";
+      status.textContent = i18n.t("dir.none");
     } else {
-      status.textContent = `${total} ${total === 1 ? "format" : "formats"} found`;
+      status.textContent = i18n.tn("dir.found", total);
     }
   }
 
@@ -78,10 +98,11 @@ function createDirectory({ container, transformers, msg }) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "pill";
-      button.textContent = category;
+      button.textContent = category === ALL ? i18n.t("dir.all") : i18n.category(category);
       button.setAttribute("aria-pressed", String(category === activeCategory));
       button.addEventListener("click", () => {
         activeCategory = category;
+        limit = PAGE_SIZE;
         buttons.forEach((other) =>
           other.setAttribute("aria-pressed", String(other === button))
         );
@@ -95,8 +116,20 @@ function createDirectory({ container, transformers, msg }) {
 
   searchInput?.addEventListener("input", () => {
     container.classList.remove("is-entering");
+    limit = PAGE_SIZE;
     applyFilter();
   });
+
+  more.addEventListener("click", () => {
+    const firstNew = cards.filter(({ item }) => !item.hidden).length;
+    limit += PAGE_SIZE;
+    container.classList.remove("is-entering");
+    applyFilter();
+    // Keyboard and screen-reader users land on the first card that appeared.
+    cards.filter(({ item }) => !item.hidden)[firstNew]?.item.querySelector("a")?.focus();
+  });
+
+  applyFilter();
 }
 
 export { createDirectory };

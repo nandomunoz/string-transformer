@@ -3,6 +3,10 @@
 // touches only the header/footer markup, never the tool, so a page without the
 // form (the hub) still gets a working header.
 
+import { i18n } from "../i18n.js";
+
+const { t } = i18n;
+
 const THEME_STORAGE_KEY = "st-theme";
 const TOAST_MS = 6000;
 
@@ -12,8 +16,6 @@ const TOAST_MS = 6000;
 // mode, which LUZ reads from data-mode: light, dark or high-contrast.
 const THEME_NAME = "azul";
 const MODES = ["light", "dark", "high-contrast"];
-const HIGH_CONTRAST = "high-contrast";
-
 const currentMode = () => document.documentElement.dataset.mode;
 
 const systemMode = () =>
@@ -37,38 +39,53 @@ const storeMode = (mode) => {
   }
 };
 
+// The mode a click moves to: light, dark, high contrast, and round again.
+const nextMode = (mode) => MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+
 function initTheme() {
-  const themeButton = document.querySelector("#themeToggleBtn");
-  const contrastButton = document.querySelector("#contrastToggleBtn");
-  // Where the contrast button goes back to when it is switched off.
-  let baseMode = systemMode();
+  const button = document.querySelector("#themeToggleBtn");
 
   const apply = (mode) => {
     document.documentElement.dataset.theme = THEME_NAME;
     document.documentElement.dataset.mode = mode;
-    if (mode !== HIGH_CONTRAST) baseMode = mode;
-    // The theme button names what a click does: it offers the other mode.
-    themeButton?.setAttribute(
-      "aria-label",
-      mode === "dark" ? "Switch to light theme" : "Switch to dark theme"
-    );
-    contrastButton?.setAttribute("aria-pressed", String(mode === HIGH_CONTRAST));
+    // One button for the three modes: its icon shows the mode in use (CSS)
+    // and its name says both where you are and what a click does.
+    const label = t("mode.label", {
+      current: t(`mode.${mode}`),
+      next: t(`mode.${nextMode(mode)}`),
+    });
+    button?.setAttribute("aria-label", label);
+    button?.setAttribute("title", label);
   };
 
   // The inline bootstrap in <head> already painted the right mode; this only
   // takes ownership of it.
-  apply(readStoredMode() || currentMode() || systemMode());
+  const initial = readStoredMode() || currentMode();
+  apply(MODES.includes(initial) ? initial : systemMode());
 
-  themeButton?.addEventListener("click", () => {
-    const next = currentMode() === "dark" ? "light" : "dark";
+  button?.addEventListener("click", () => {
+    const next = nextMode(currentMode());
     apply(next);
     storeMode(next);
   });
+}
 
-  contrastButton?.addEventListener("click", () => {
-    const next = currentMode() === HIGH_CONTRAST ? baseMode : HIGH_CONTRAST;
-    apply(next);
-    storeMode(next);
+// --- Language ----------------------------------------------------------------
+
+// The switch is LUZ's <luz-lang-switch>: links, no script. This only remembers
+// which one was followed, so the bootstrap in <head> keeps to it on the next
+// visit instead of following the browser's language again.
+const LANG_STORAGE_KEY = "st-lang";
+
+function initLanguage() {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.(".luz-lang-switch__link");
+    if (!link?.hreflang) return;
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, link.hreflang);
+    } catch {
+      // Nothing to do: the link still goes to that language.
+    }
   });
 }
 
@@ -128,7 +145,7 @@ function initInstall() {
     deferred = event;
   });
   window.addEventListener("appinstalled", () =>
-    say("Installed. Open it from your dock or home screen.")
+    say(t("install.installed"))
   );
 
   const ua = navigator.userAgent;
@@ -142,30 +159,29 @@ function initInstall() {
 
   buttons.forEach((button) => {
     button.addEventListener("click", async () => {
-      if (isStandalone()) return say("It is already installed: you are using the app.");
+      if (isStandalone()) return say(t("install.already"));
       if (deferred) {
         deferred.prompt();
         const { outcome } = await deferred.userChoice;
         deferred = null;
         return say(
           outcome === "accepted"
-            ? "Installing…"
-            : "No problem. You can install it later from here."
+            ? t("install.installing")
+            : t("install.later")
         );
       }
-      if (isIOS) return say("On iPhone or iPad: tap Share, then Add to Home Screen.");
+      if (isIOS) return say(t("install.ios"));
       if (isFirefox)
-        return say(
-          "Firefox on desktop cannot install web apps. Open this page in Chrome or Edge to install it."
-        );
-      if (isSafari) return say("In Safari on Mac: File, then Add to Dock.");
-      say("Use the install icon in the address bar, or the browser menu, to install the app.");
+        return say(t("install.firefox"));
+      if (isSafari) return say(t("install.safari"));
+      say(t("install.generic"));
     });
   });
 }
 
 export function initSite() {
   initTheme();
+  initLanguage();
   initMegaMenu();
   initInstall();
 }
