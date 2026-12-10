@@ -28,38 +28,10 @@
   margin-bottom: 1rem;
 }
 
-.tool-from {
-  font: 700 1rem/1 var(--st-body);
-}
-
-.tool-to {
-  font: 600 1rem/1 var(--st-body);
-  color: var(--st-ink-3);
-}
-
 /* The transformer picker (command-menu.css) sits in this slot. */
 .tool-pick {
-  flex: 1 1 16rem;
-  min-width: 0;
-  max-inline-size: 24rem;
-}
-
-.tool-mode {
   flex: 1 1 100%;
-  font: 400 0.875rem/1.4 var(--st-body);
-  color: var(--st-ink-3);
-}
-
-@media (width >= 48em) {
-  .tool-mode {
-    flex: 1 1 14rem;
-    text-align: end;
-  }
-}
-
-.tool-mode .js-st-titleSelected {
-  font-weight: 700;
-  color: var(--st-ink-2);
+  min-width: 0;
 }
 
 /*
@@ -81,7 +53,66 @@
 
 @container panels (width >= 38rem) {
   .st-panels {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
+/* Swap sits between the two fields: under the input on a phone, in the middle
+   of the two columns when they are side by side. Where the transformer has no
+   way back it stays in place, disabled, so the layout never jumps. */
+.st-swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.st-swap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--st-tap-target);
+  block-size: var(--st-tap-target);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-radius);
+  background-color: var(--st-white);
+  color: var(--st-blue-lo);
+  cursor: pointer;
+  transition:
+    border-color var(--st-duration) var(--st-ease),
+    transform var(--st-duration) var(--st-ease);
+}
+
+.st-swap-btn svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  /* Stacked fields: the arrows point up and down. */
+  rotate: 90deg;
+}
+
+.st-swap-btn:hover:not(:disabled) {
+  border-color: var(--st-line-strong);
+}
+
+.st-swap-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.st-swap-btn:disabled {
+  color: var(--st-ink-3);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@container panels (width >= 38rem) {
+  /* Centred on the fields, not on the labels above them. */
+  .st-swap {
+    padding-block-start: 1.75rem;
+  }
+
+  .st-swap-btn svg {
+    rotate: none;
   }
 }
 
@@ -96,7 +127,9 @@
 
 .st-panel-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
+  /* The same height with or without a button, so both fields start level. */
+  min-block-size: 1.75rem;
   justify-content: space-between;
   gap: var(--st-space-sm);
   margin-bottom: 0.35rem;
@@ -107,11 +140,113 @@
   font: 700 0.9375rem/1.3 var(--st-body);
 }
 
-.st-char-count {
+/* A quiet action in the head of a panel: open a file, download the result. */
+.st-panel-btn {
   flex: none;
-  font: 400 0.8125rem/1.3 var(--st-body);
-  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-block-size: var(--st-tap-target);
+  margin-block: -0.6rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: var(--st-radius);
+  background: none;
+  color: var(--st-blue-lo);
+  font: 700 0.875rem/1 var(--st-body);
+  cursor: pointer;
+}
+
+.st-panel-btn:hover {
+  background-color: var(--st-hover);
+}
+
+.st-panel-btn svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+}
+
+/* The field: the textarea with its counter in the bottom corner. */
+.st-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+}
+
+/* It sits a little in from the corner, clear of the handle that resizes the
+   field, on the field's own colour so the text never runs under it. */
+.st-char-count {
+  position: absolute;
+  inset-block-end: 1px;
+  inset-inline-end: 1.1rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--st-radius);
+  background-color: var(--st-white);
   color: var(--st-ink-3);
+  font: 400 0.75rem/1.3 var(--st-body);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.st-panel--output .st-char-count {
+  background-color: var(--st-paper-2);
+}
+
+/* A file is being dragged over the input: say where it goes. */
+.st-panel.is-dragover .st-field::after {
+  content: attr(data-drop);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--st-blue-lo);
+  border-radius: var(--st-radius);
+  background-color: var(--st-blue-soft);
+  color: var(--st-blue-lo);
+  font: 700 1rem/1.3 var(--st-body);
+}
+
+/* The file that was opened, under the field. */
+.st-file {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: var(--st-space-xs) 0 0;
+  font: 600 0.875rem/1.3 var(--st-body);
+  color: var(--st-ink-2);
+}
+
+.st-file-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-file button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--st-tap-target);
+  block-size: var(--st-tap-target);
+  margin-block: -0.5rem;
+  border: 0;
+  border-radius: var(--st-radius);
+  background: none;
+  color: var(--st-ink-2);
+  font: 400 1.25rem/1 var(--st-body);
+  cursor: pointer;
+}
+
+.st-file button svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+.st-file button:hover {
+  background-color: var(--st-hover);
+  color: var(--st-ink);
 }
 
 .st-panel textarea {
@@ -119,7 +254,7 @@
   flex: 1 1 auto;
   inline-size: 100%;
   margin: 0;
-  padding: 0.7rem 0.85rem;
+  padding: 0.7rem 0.85rem 1.75rem;
   border: 1px solid var(--st-line-strong);
   border-radius: var(--st-radius);
   background-color: var(--st-white);
@@ -131,7 +266,7 @@
   /* Long unbroken output (base64, hashes) wraps instead of scrolling sideways. */
   overflow-wrap: anywhere;
   resize: vertical;
-  min-height: 9rem;
+  min-height: 14rem;
 }
 
 .st-panel textarea:focus-visible {
@@ -152,7 +287,7 @@
 
 @container panels (width >= 38rem) {
   .st-panel textarea {
-    min-height: 10rem;
+    min-height: 20rem;
   }
 }
 
@@ -201,8 +336,12 @@
 }
 
 .st-alert::before {
-  content: "⚠";
+  content: "";
   flex-shrink: 0;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  background-color: currentColor;
+  mask: var(--st-icon-alert) center / contain no-repeat;
 }
 
 /* --- Action bar ------------------------------------------------------- */

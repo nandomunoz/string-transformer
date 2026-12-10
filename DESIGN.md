@@ -65,9 +65,9 @@ monoespaciada, porque contienen cadenas que hay que comparar letra a letra.
 
 ## Espacios y rejilla
 
-- Contenedor, el mismo que On-Device AI: `.wrap` (1120 px) y `.wrap--narrow`
-  (760 px), con 1rem a cada lado en todos los anchos. La barra de arriba llega
-  a 1280 px.
+- Contenedor: `.wrap` (1280 px, el mismo ancho que la cabecera, para que la
+  herramienta quede alineada con el logo) y `.wrap--narrow`
+  (760 px), con 1rem a cada lado en todos los anchos.
 - Entre tarjetas, 0.75–1rem. Entre secciones, 3.5rem.
 - Relleno de tarjeta: 1.25rem en móvil, 1.5rem desde 768 px.
 - **Puntos de corte:** 48em / 768 px (desaparece la barra inferior, aparece el

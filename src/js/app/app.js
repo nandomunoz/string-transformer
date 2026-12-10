@@ -5,13 +5,13 @@ import { copyValue, resetInput, debounce } from "../modules/utils.js";
 import { createCommandMenu } from "../modules/commandMenu.js";
 import { createDirectory } from "../modules/directory.js";
 import { detectFormat } from "../modules/detect.js";
+import { getExample } from "../modules/sample.js";
+import { fileProblem, looksBinary, formatSize, downloadName } from "../modules/file.js";
 
 // Titles, labels and messages in the page's language (src/js/i18n.js).
 const { t, tn, msg } = i18n;
 
 const form = document.querySelector("#formApp");
-const title = form?.querySelector(".js-st-titleSelected");
-const description = form?.querySelector(".js-st-descriptionSelected");
 const inputLabel = form?.querySelector("label[for=input]");
 const inputTextarea = form?.querySelector("#input");
 const outputLabel = form?.querySelector("label[for=output]");
@@ -25,6 +25,12 @@ const actionsBar = form?.querySelector(".st-actions");
 const inputCount = form?.querySelector("#inputCount");
 const outputCount = form?.querySelector("#outputCount");
 const menuContainer = document.querySelector("#stMenu");
+const openFileBtn = form?.querySelector("#openFileBtn");
+const fileInput = form?.querySelector("#fileInput");
+const fileInfo = form?.querySelector("#fileInfo");
+const fileRemoveBtn = form?.querySelector("#fileRemoveBtn");
+const fileAlert = form?.querySelector("#fileAlert");
+const downloadBtn = form?.querySelector("#downloadBtn");
 
 const transformerStatus = {
   set: (value = null) => (window.transformerId = value),
@@ -84,16 +90,21 @@ const updateCharCounts = () => {
   if (outputCount && outputTextarea) {
     outputCount.textContent = tn("chars", outputTextarea.value.length);
   }
+  // Nothing to save until there is a result.
+  if (downloadBtn && outputTextarea) downloadBtn.hidden = !outputTextarea.value;
 };
 
 const updateSwapButton = (transformerId) => {
   if (!swapBtn) return;
   const oppositeId = findOppositeId(transformerId);
-  swapBtn.hidden = !oppositeId;
+  // It keeps its place between the two fields; with no way back it is disabled.
+  swapBtn.disabled = !oppositeId;
   swapBtn.dataset.oppositeId = oppositeId || "";
   if (oppositeId) {
     const oppositeTitle = (msg[oppositeId] || {}).title || oppositeId;
     swapBtn.title = t("swap.title", { title: oppositeTitle });
+  } else {
+    swapBtn.removeAttribute("title");
   }
 };
 
@@ -117,10 +128,18 @@ const updateFormatSuggestion = (inputValue, transformerId) => {
   formatSuggestion.append(text, switchBtn);
 };
 
-const updateFormMessage = ({ transformerId, title, description, inputLabel, outputLabel }) => {
+// The two fields show an example of the chosen transformer while they are
+// empty: an input it accepts and what it gives back.
+const updatePlaceholders = async (transformerId) => {
+  const { sample, output } = await getExample(transformerId);
+  // Another transformer may have been chosen while this one was computed.
+  if (transformerStatus.get() !== transformerId) return;
+  inputTextarea.placeholder = t("tool.input.eg", { example: sample });
+  outputTextarea.placeholder = output || t("tool.output.ph");
+};
+
+const updateFormMessage = ({ transformerId, inputLabel, outputLabel }) => {
   const entry = msg[transformerId] || msg.defaultConverter;
-  title.textContent = entry.title;
-  description.textContent = entry.description;
   inputLabel.textContent = entry.inputLabel;
   outputLabel.textContent = entry.outputLabel;
 };
@@ -130,7 +149,6 @@ const updateForm = async ({ inputValue }) => {
   if (
     !transformerId ||
     !form ||
-    !title ||
     !inputTextarea ||
     !outputTextarea ||
     !inputLabel ||
@@ -138,9 +156,13 @@ const updateForm = async ({ inputValue }) => {
   )
     return;
 
-  updateFormMessage({ transformerId, title, description, inputLabel, outputLabel });
+  updateFormMessage({ transformerId, inputLabel, outputLabel });
   updateSwapButton(transformerId);
   updateFormatSuggestion(inputValue, transformerId);
+  if (inputTextarea.dataset.exampleOf !== transformerId) {
+    inputTextarea.dataset.exampleOf = transformerId;
+    updatePlaceholders(transformerId);
+  }
 
   await executeConverter({
     mode: transformerId,
@@ -162,6 +184,92 @@ const swapDirection = () => {
   if (!oppositeId || !inputTextarea || !outputTextarea) return;
   inputTextarea.value = outputTextarea.value;
   selectTransformer(oppositeId);
+};
+
+// --- Files: open a text file as the input, save the result as one -----------
+
+let openedFileName = null;
+
+const showFile = (file) => {
+  openedFileName = file ? file.name : null;
+  if (!fileInfo) return;
+  fileInfo.hidden = !file;
+  fileInfo.querySelector(".st-file-name").textContent = file
+    ? `${file.name} · ${formatSize(file.size)}`
+    : "";
+};
+
+const showFileAlert = (key) => {
+  if (!fileAlert) return;
+  fileAlert.textContent = key ? t(key) : "";
+  fileAlert.hidden = !key;
+};
+
+// The file never leaves the browser: it is read here and put in the field.
+const openFile = async (file) => {
+  if (!file || !inputTextarea) return;
+  showFileAlert(null);
+  if (fileProblem(file) === "tooBig") return showFileAlert("file.tooBig");
+  const text = await file.text();
+  if (looksBinary(text)) return showFileAlert("file.notText");
+  inputTextarea.value = text;
+  showFile(file);
+  updateForm({ inputValue: text });
+};
+
+const downloadResult = () => {
+  if (!outputTextarea?.value) return;
+  const url = URL.createObjectURL(new Blob([outputTextarea.value], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = downloadName(openedFileName, transformerStatus.get());
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
+const initFiles = () => {
+  if (!fileInput || !inputTextarea) return;
+  const panel = inputTextarea.closest(".st-panel");
+  const field = inputTextarea.closest(".st-field");
+  if (field) field.dataset.drop = t("file.drop");
+
+  openFileBtn?.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    openFile(fileInput.files?.[0]);
+    // The same file can be chosen again after it is removed.
+    fileInput.value = "";
+  });
+  fileRemoveBtn?.addEventListener("click", () => {
+    showFile(null);
+    inputTextarea.value = "";
+    inputTextarea.dispatchEvent(new Event("input"));
+    inputTextarea.focus();
+  });
+  downloadBtn?.addEventListener("click", downloadResult);
+
+  // Dropping a file on the input opens it. Dragged text is left to the browser.
+  const hasFile = (event) => [...(event.dataTransfer?.types || [])].includes("Files");
+  panel?.addEventListener("dragover", (event) => {
+    if (!hasFile(event)) return;
+    event.preventDefault();
+    panel.classList.add("is-dragover");
+  });
+  panel?.addEventListener("dragleave", (event) => {
+    if (!panel.contains(event.relatedTarget)) panel.classList.remove("is-dragover");
+  });
+  panel?.addEventListener("drop", (event) => {
+    if (!hasFile(event)) return;
+    event.preventDefault();
+    panel.classList.remove("is-dragover");
+    openFile(event.dataTransfer.files[0]);
+  });
+
+  // Emptying the field (Clear, or by hand) lets go of the file too.
+  inputTextarea.addEventListener("input", () => {
+    if (inputTextarea.value) return;
+    showFile(null);
+    showFileAlert(null);
+  });
 };
 
 // On phones the action bar is pinned to the bottom of the screen (thumb zone).
@@ -221,6 +329,7 @@ function app() {
   menu?.setActive(initialId);
   updateForm({ inputValue: inputTextarea?.value ?? "" });
   initEvents();
+  initFiles();
   initPinnedActions();
 
   // A link to a transformer (#id) loads it and brings the tool into view. This

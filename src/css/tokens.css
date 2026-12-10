@@ -93,9 +93,13 @@
   --st-shadow-pop: var(--luz-shadow-lg); /* menus and dialogs */
   --st-scrim: var(--luz-scrim);
 
+  /* --- Icons drawn in CSS: SVG shapes used as masks over currentColor ---- */
+  --st-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --st-icon-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 2.5 20h19z'/%3E%3Cpath d='M12 10v4.5M12 17.5h.01'/%3E%3C/svg%3E");
+
   /* --- Layout --------------------------------------------------------- */
-  --st-content-width: 70rem; /* 1120px, gutters included */
-  --st-bar-width: 80rem; /* 1280px: the header runs a little wider */
+  --st-content-width: 80rem; /* 1280px, gutters included */
+  --st-bar-width: var(--st-content-width); /* the header lines up with the content */
   --st-bar-h: 3.5rem; /* 4rem from 48em */
   --st-narrow-width: 47.5rem; /* 760px: the tool and reading columns */
   /* WCAG 2.2 target-size minimum; also the comfortable thumb target. */
