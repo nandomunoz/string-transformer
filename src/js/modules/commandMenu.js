@@ -52,15 +52,23 @@ function createCommandMenu({ container, transformers, msg, onSelect }) {
 
   const labelEl = document.createElement("label");
   labelEl.htmlFor = "transformerSearch";
-  labelEl.className = "sr-only";
-  labelEl.textContent = i18n.t("menu.label");
+  // The visible label sits inside the box, on a tinted strip before the value.
+  labelEl.className = "command-menu-prefix";
+  labelEl.textContent = i18n.t("menu.prefix");
 
-  // Purely visual affordance so the control reads as "a dropdown" at a glance,
-  // not just a plain search box, before the user interacts with it.
-  const chevron = document.createElement("span");
-  chevron.className = "command-menu-chevron";
+  // The arrow of a dropdown: the box is a field to type in, and this says it
+  // also opens a list.
+  const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  chevron.setAttribute("class", "command-menu-chevron");
+  chevron.setAttribute("viewBox", "0 0 24 24");
   chevron.setAttribute("aria-hidden", "true");
-  chevron.textContent = "▾";
+  chevron.setAttribute("focusable", "false");
+  const chevronPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  chevronPath.setAttribute("d", "m6 9 6 6 6-6");
+  chevron.append(chevronPath);
+
+  const box = document.createElement("div");
+  box.className = "command-menu-box";
 
   // Escape and tapping outside aren't discoverable on touch, so the overlay
   // gets a visible way out. CSS hides it outside overlay mode.
@@ -76,8 +84,9 @@ function createCommandMenu({ container, transformers, msg, onSelect }) {
   listbox.setAttribute("aria-label", i18n.t("menu.list"));
   listbox.hidden = true;
 
-  field.append(search, chevron, closeBtn);
-  panel.append(labelEl, field, listbox);
+  box.append(labelEl, search, chevron);
+  field.append(box, closeBtn);
+  panel.append(field, listbox);
   wrapper.append(panel);
   container.appendChild(wrapper);
 

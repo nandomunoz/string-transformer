@@ -8,9 +8,21 @@ const copyValue = ({ btn, outputCopy }) => {
   const originalLabel = btn.textContent;
   let feedbackTimeoutId;
 
-  const showFeedback = (label) => {
+  // A tick drawn in SVG before the word, for the moment the copy worked.
+  const tick = () => {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "btn-tick");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "m5 12.5 4.5 4.5L19 7.5");
+    svg.append(path);
+    return svg;
+  };
+
+  const showFeedback = (label, ok) => {
     clearTimeout(feedbackTimeoutId);
-    btn.textContent = label;
+    btn.replaceChildren(...(ok ? [tick()] : []), label);
     feedbackTimeoutId = setTimeout(() => {
       btn.textContent = originalLabel;
     }, FEEDBACK_MS);
@@ -23,10 +35,10 @@ const copyValue = ({ btn, outputCopy }) => {
 
     navigator.clipboard
       .writeText(outputValue)
-      .then(() => showFeedback(i18n.t("copy.done")))
+      .then(() => showFeedback(i18n.t("copy.done"), true))
       .catch((err) => {
         console.error("Error clipboard: ", err);
-        showFeedback(i18n.t("copy.failed"));
+        showFeedback(i18n.t("copy.failed"), false);
       });
   };
 

@@ -24,10 +24,10 @@ import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { transformers, strTo } from "../src/js/core.js";
+import { transformers } from "../src/js/core.js";
 import msg from "../src/js/data/msg.js";
 import { findOppositeId } from "../src/js/data/opposites.js";
-import { base64UrlEncode } from "../src/js/modules/encoding.js";
+import { getExample } from "../src/js/modules/sample.js";
 import { escapeHtml2String } from "../src/js/modules/converters.js";
 import { toWords } from "../src/js/modules/text.js";
 import { LANGUAGES, DEFAULT_LANG, createI18n } from "../src/js/i18n.js";
@@ -39,7 +39,6 @@ const ROOT_DIR = path.join(__dirname, "..");
 // Relative paths (not a hardcoded absolute prefix) so the generated pages work
 // under any subpath/domain and can be tested with a plain static server.
 const BASE_URL = "https://nandomunoz.github.io/string-transformer/";
-const DEFAULT_SAMPLE = "Hello World";
 const LANG_CODES = Object.keys(LANGUAGES);
 
 const esc = (str) => escapeHtml2String(String(str));
@@ -87,25 +86,6 @@ const alternateLinks = (ctx) =>
     `    <link rel="alternate" hreflang="x-default" href="${ctx.languages[0].url}" />`,
   ].join("\n");
 
-async function getSample(id) {
-  if (id === "jwtDecode") {
-    const header = base64UrlEncode(JSON.stringify({ alg: "HS256", typ: "JWT" }));
-    const payload = base64UrlEncode(
-      JSON.stringify({ sub: "1234567890", name: "Ada Lovelace" })
-    );
-    return `${header}.${payload}.signature`;
-  }
-
-  const oppositeId = findOppositeId(id);
-  if (oppositeId && oppositeId !== id) {
-    const directTry = await strTo({ mode: id, str: DEFAULT_SAMPLE, transformers });
-    if (!directTry.ok) {
-      const encoded = await strTo({ mode: oppositeId, str: DEFAULT_SAMPLE, transformers });
-      if (encoded.ok) return encoded.value;
-    }
-  }
-  return DEFAULT_SAMPLE;
-}
 
 function buildFaq({ id, entry, oppositeId, i18n }) {
   const { t } = i18n;
@@ -499,9 +479,7 @@ async function main() {
   // The example of each landing page is computed once: it is the same in every language.
   const samples = {};
   for (const id of ids) {
-    const sample = await getSample(id);
-    const result = await strTo({ mode: id, str: sample, transformers });
-    samples[id] = { sample, output: result.ok ? result.value : "" };
+    samples[id] = await getExample(id);
   }
 
   const urls = [];

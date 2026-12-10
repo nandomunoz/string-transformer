@@ -27,29 +27,65 @@
 }
 
 /*
- * It reads as a select: a white field with a strong border and a chevron. It
- * is not filled with the brand colour, so "Copy result" stays the one primary
- * action of the screen.
+ * One box with three parts: a tinted strip with the label ("Choose an
+ * option"), the chosen option, which is also the field to search in, and the
+ * arrow of a dropdown. It is not filled with the brand colour, so "Copy
+ * result" stays the one primary action of the screen.
  */
+.command-menu-box {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: stretch;
+  min-inline-size: 0;
+  block-size: var(--st-control);
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-radius);
+  background-color: var(--st-field);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.command-menu-box:focus-within {
+  border-color: var(--st-blue);
+  outline: 3px solid var(--luz-focus-ring);
+  outline-offset: 0;
+}
+
+.command-menu-prefix {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-inline: 0.85rem;
+  border-inline-end: 1px solid var(--st-line);
+  background-color: var(--st-blue-soft);
+  color: var(--st-ink-2);
+  font: 600 0.9375rem/1 var(--st-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .command-menu-field input[type="search"] {
-  width: 100%;
-  height: var(--st-control);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  inline-size: 100%;
   margin: 0;
   padding-block: 0;
-  padding-inline: 0.85rem 2.25rem;
-  border-radius: var(--st-radius);
-  border: 1px solid var(--st-line-strong);
-  background-color: var(--st-field);
+  padding-inline: 0.85rem 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--st-ink);
   /* 1rem exactly: anything smaller makes iOS Safari zoom on focus. */
   font: 700 var(--st-text-base) var(--st-body);
   text-overflow: ellipsis;
   appearance: none;
+  outline: none;
   cursor: pointer;
 }
 
 .command-menu-field input[type="search"]::placeholder {
   color: var(--st-ink-3);
+  font-weight: 400;
   opacity: 1;
 }
 
@@ -57,28 +93,34 @@
   cursor: text;
 }
 
-.command-menu-field input[type="search"]:focus-visible {
-  border-color: var(--st-blue);
-  outline-offset: 0;
-}
-
 .command-menu-field input[type="search"]::-webkit-search-cancel-button {
   display: none;
 }
 
 .command-menu-chevron {
-  position: absolute;
-  inset-inline-end: 0.9rem;
-  display: flex;
-  align-items: center;
+  flex: none;
+  align-self: center;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline-end: 0.85rem;
+  fill: none;
+  stroke: var(--st-ink-2);
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   pointer-events: none;
-  color: var(--st-ink-2);
-  font-size: 0.7rem;
-  transition: transform var(--st-duration) var(--st-ease);
+  transition:
+    rotate var(--st-duration) var(--st-ease),
+    stroke var(--st-duration) var(--st-ease);
+}
+
+.command-menu-box:hover .command-menu-chevron,
+.command-menu.is-open .command-menu-chevron {
+  stroke: var(--st-blue-lo);
 }
 
 .command-menu.is-open .command-menu-chevron {
-  transform: rotate(180deg);
+  rotate: 180deg;
 }
 
 /* Only rendered in the mobile overlay; hidden everywhere else. */
@@ -163,17 +205,17 @@
 .command-menu-option::after {
   content: "";
   flex-shrink: 0;
-  width: 1.1em;
-  font-size: var(--st-text-sm);
-  text-align: end;
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  background-color: currentColor;
+  mask: var(--st-icon-check) center / contain no-repeat;
   opacity: 0;
 }
 
 /* Checkmark on the transformer that's currently loaded, so reopening the list
    tells you where you are without reading the input above. */
 .command-menu-option[aria-selected="true"]::after {
-  content: "✓";
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .command-menu-option.is-active,
@@ -201,15 +243,14 @@
     background-color: var(--st-white);
   }
 
-  .command-menu.is-open .command-menu-field input[type="search"] {
-    border-color: var(--st-line-strong);
-    background-color: var(--st-field);
-    color: var(--st-ink);
-    cursor: text;
-  }
-
+  /* In the overlay the box is only a search field. */
+  .command-menu.is-open .command-menu-prefix,
   .command-menu.is-open .command-menu-chevron {
     display: none;
+  }
+
+  .command-menu.is-open .command-menu-field input[type="search"] {
+    font-weight: 400;
   }
 
   .command-menu.is-open .command-menu-close {

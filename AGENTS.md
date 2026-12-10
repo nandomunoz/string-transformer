@@ -150,7 +150,8 @@ On-Device AI (limpio y tranquilo), con una paleta granate: una acción principal
   `src/js/data/faq.js`, con buscador en `src/js/modules/help.js`).
   `site.test.js` comprueba que los enlaces de `index.html` son anclas válidas y
   que los contadores (58 / 8) coinciden con el registro.
-- **Contenedor**, el de On-Device AI: `.wrap` mide 1120 px como máximo y
+- **Contenedor**: `.wrap` mide 1280 px como máximo, igual que la cabecera
+  (alineados con el logo), y
   `.wrap--narrow` 760 px, los dos con 1rem a cada lado (`--st-gutter`).
 - **Idiomas: inglés (por defecto, en la raíz), español (`es/`) y árabe (`ar/`,
   de derecha a izquierda).** Una página por idioma, con su URL y sus `hreflang`.

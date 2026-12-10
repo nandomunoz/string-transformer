@@ -291,8 +291,8 @@
   color: var(--st-ink);
 }
 
+/* The tool takes the whole container. */
 .hero .tool {
-  max-inline-size: 60rem;
   margin: 1.75rem auto 0;
 }
 
