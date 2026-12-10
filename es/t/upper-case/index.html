@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr" data-theme="granate" data-langs="en:../../../t/upper-case/ es:../../../es/t/upper-case/ ar:../../../ar/t/upper-case/">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <title>MAYÚSCULAS — Conversor online gratis | String Transformer</title>
+    <meta name="description" content="Convierte todos los caracteres a mayúsculas. Gratis, al instante y sin conexión: nada sale de tu navegador." />
+    <link rel="canonical" href="https://nandomunoz.github.io/string-transformer/es/t/upper-case/" />
+    <link rel="alternate" hreflang="en" href="https://nandomunoz.github.io/string-transformer/t/upper-case/" />
+    <link rel="alternate" hreflang="es" href="https://nandomunoz.github.io/string-transformer/es/t/upper-case/" />
+    <link rel="alternate" hreflang="ar" href="https://nandomunoz.github.io/string-transformer/ar/t/upper-case/" />
+    <link rel="alternate" hreflang="x-default" href="https://nandomunoz.github.io/string-transformer/t/upper-case/" />
+    <meta name="theme-color" content="#3d0b17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#5b1022" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="../../../favicon.svg" />
+    <link rel="manifest" href="../../../manifest.json" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MAYÚSCULAS — Conversor online gratis | String Transformer" />
+    <meta property="og:description" content="Convierte todos los caracteres a mayúsculas. Gratis, al instante y sin conexión: nada sale de tu navegador." />
+    <meta property="og:url" content="https://nandomunoz.github.io/string-transformer/es/t/upper-case/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="MAYÚSCULAS — Conversor online gratis | String Transformer" />
+    <meta name="twitter:description" content="Convierte todos los caracteres a mayúsculas. Gratis, al instante y sin conexión: nada sale de tu navegador." />
+
+    <link rel="stylesheet" href="../../../src/css/vendor/luz/luz-tokens.css" />
+    <link rel="stylesheet" href="../../../src/css/vendor/luz/lang-switch.css" />
+    <link rel="stylesheet" href="../../../src/css/vendor/luz/faq.css" />
+    <link rel="stylesheet" href="../../../style.css" />
+    <script>
+          // Runs before first paint, on every page.
+          //
+          // 1. Language. Each language is a page of its own, and <html data-langs>
+          //    says where this page is in each one. With no choice stored, the page
+          //    follows the browser's languages (English when none of them is ours);
+          //    a choice made with the language switch (src/js/modules/site.js stores
+          //    it) is kept. Following means going to that page.
+          // 2. Colour mode of the theme ("granate", our LUZ theme): the stored choice,
+          //    or else the system's (more contrast, dark or light), so a reload
+          //    never flashes the wrong palette. site.js owns it from then on.
+          (function () {
+            var root = document.documentElement;
+            try {
+              var pages = {};
+              (root.getAttribute("data-langs") || "").split(" ").forEach(function (pair) {
+                var at = pair.indexOf(":");
+                if (at > 0) pages[pair.slice(0, at)] = pair.slice(at + 1);
+              });
+              var want = localStorage.getItem("st-lang");
+              if (!want || !pages[want]) {
+                want = null;
+                var preferred = navigator.languages || [navigator.language || ""];
+                for (var i = 0; i < preferred.length && !want; i += 1) {
+                  var code = String(preferred[i]).slice(0, 2).toLowerCase();
+                  if (pages[code]) want = code;
+                }
+              }
+              if (want && want !== root.lang) {
+                location.replace(pages[want] + location.search + location.hash);
+                return;
+              }
+            } catch (err) {}
+
+            var mode = "light";
+            try {
+              var stored = localStorage.getItem("st-theme");
+              if (stored === "light" || stored === "dark" || stored === "high-contrast") mode = stored;
+              else if (window.matchMedia("(prefers-contrast: more)").matches) mode = "high-contrast";
+              else if (window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
+            } catch (err) {}
+            root.dataset.theme = "granate";
+            root.dataset.mode = mode;
+          })();
+        </script>
+    <script>
+      if (!location.hash) location.hash = "#upperCase";
+    </script>
+    <script type="module" src="../../../index.js"></script>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "MAYÚSCULAS — String Transformer",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "url": "https://nandomunoz.github.io/string-transformer/es/t/upper-case/",
+      "inLanguage": "es",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Convierte todos los caracteres a mayúsculas"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Se puede deshacer mayúsculas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No directamente: esta transformación solo va en un sentido, así que no siempre se puede recuperar el texto original a partir del resultado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Funciona bien con tildes y emoji?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí. Codifica y decodifica bytes UTF-8 reales, así que caracteres como á, ñ, € y los emoji funcionan bien, no solo el ASCII."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Mi texto se sube a algún sitio?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Todo funciona en tu navegador, en JavaScript: nada de lo que escribes sale de tu dispositivo."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <a class="st-skip-link" href="#input">Saltar al conversor</a>
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" style="fill: var(--luz-sidebar-logo-bg)"/><path d="M14 24h26l-7-7M50 40H24l7 7" style="stroke: var(--st-on-blue)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+          <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16.5v3h15v-3"/></symbol>
+          <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+          <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+          <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+          <symbol id="i-contrast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+          <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+          <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+          <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></symbol>
+          <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+          <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></symbol>
+          <symbol id="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0M12 19.5h.01M4 4l16 16"/></symbol>
+        </svg>
+
+        <header class="top">
+          <div class="wrap top-in">
+            <a class="brand" href="../../#top" data-i18n-attr="aria-label:brand.aria" aria-label="String Transformer, volver arriba"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>String Transformer</span></a>
+            <nav class="top-nav" data-i18n-attr="aria-label:nav.site" aria-label="Sitio">
+              <details class="mega">
+                <summary><span data-i18n="nav.formats">Formatos</span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+                <div class="mega-panel">
+                  <a href="../../#camelCase"><b>camelCase</b><span data-i18n="mega.camel.d">Nombres para variables</span></a>
+                  <a href="../../#snakeCase"><b>snake_case</b><span data-i18n="mega.snake.d">Palabras unidas con guiones bajos</span></a>
+                  <a href="../../#ASCIIToBase64"><b data-i18n="mega.base64">Codificar en Base64</b><span data-i18n="mega.base64.d">El texto en Base64</span></a>
+                  <a href="../../#urlEncode"><b data-i18n="mega.url">Codificar URL</b><span data-i18n="mega.url.d">Texto que cabe en un enlace</span></a>
+                  <a href="../../#text2Morse"><b data-i18n="mega.morse">Texto a Morse</b><span data-i18n="mega.morse.d">Puntos y rayas</span></a>
+                  <a href="../../#sha256"><b>SHA-256</b><span data-i18n="mega.sha.d">La huella de tu texto</span></a>
+                  <a href="../../#jwtDecode"><b data-i18n="mega.jwt">Decodificar JWT</b><span data-i18n="mega.jwt.d">Lee lo que lleva un token</span></a>
+                  <a href="../../#dedupeLines"><b data-i18n="mega.dedupe">Quitar duplicados</b><span data-i18n="mega.dedupe.d">Deja cada línea una vez</span></a>
+                  <a class="mega-all" href="../../#formats" data-i18n="nav.all">Los 58 →</a>
+                </div>
+              </details>
+              <a href="../../help/" data-i18n="nav.help">Ayuda</a>
+            </nav>
+            <div class="top-actions">
+              <button class="icon-btn top-install" type="button" data-install data-i18n-attr="aria-label:install.app;title:install.app" aria-label="Instalar app" title="Instalar app"><svg aria-hidden="true"><use href="#i-install"/></svg></button>
+              <!-- st:lang -->
+          <luz-lang-switch>
+            <button class="luz-lang-switch__button" type="button" popovertarget="langMenu"><svg class="luz-lang-switch__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5Z"/></svg><span class="sr-only">Idioma: </span><span class="luz-lang-switch__name">Español</span><span class="luz-lang-switch__code" aria-hidden="true">ES</span></button>
+            <nav class="luz-lang-switch__menu" id="langMenu" popover aria-labelledby="langTitle">
+              <p class="luz-lang-switch__title" id="langTitle">Idioma</p>
+              <ul class="luz-lang-switch__list">
+                <li><a class="luz-lang-switch__link" href="../../../t/upper-case/" hreflang="en" lang="en" dir="ltr">English</a></li>
+                <li><a class="luz-lang-switch__link" href="../../../es/t/upper-case/" hreflang="es" lang="es" dir="ltr" aria-current="page">Español</a></li>
+                <li><a class="luz-lang-switch__link" href="../../../ar/t/upper-case/" hreflang="ar" lang="ar" dir="rtl">العربية</a></li>
+              </ul>
+            </nav>
+          </luz-lang-switch>
+          <!-- /st:lang -->
+              <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Colour mode: light. Switch to dark" title="Colour mode"><svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon-contrast" aria-hidden="true"><use href="#i-contrast"/></svg></button>
+            </div>
+          </div>
+        </header>
+    <main id="main">
+      <section class="hero hero--page" id="top" aria-labelledby="hero-title">
+        <div class="wrap">
+          <p class="label">Básico</p>
+          <h1 id="hero-title">MAYÚSCULAS — Conversor online gratis</h1>
+          <p class="sub">Convierte todos los caracteres a mayúsculas. Escribe o pega tu texto en la herramienta de abajo para convertirlo al instante.</p>
+          <form id="formApp" class="tool" action="">
+                      <div class="tool-row">
+                        <span class="tool-from" data-i18n="tool.from">Texto</span>
+                        <span class="tool-to" aria-hidden="true" data-i18n="tool.to">a</span>
+                        <nav id="stMenu" class="tool-pick" data-i18n-attr="aria-label:tool.pick" aria-label="Selector de transformador"></nav>
+                        <p class="tool-mode">
+                          <span class="js-st-titleSelected">No mode selected</span> ·
+                          <span class="js-st-descriptionSelected">Select a transformer please</span>
+                        </p>
+                      </div>
+                      <div class="st-panels-frame">
+                        <div class="st-panels">
+                          <section class="st-panel">
+                            <div class="st-panel-head">
+                              <label class="st-panel-label" for="input">Input</label>
+                              <small class="st-char-count" id="inputCount">0 characters</small>
+                            </div>
+                            <textarea
+                              id="input"
+                              dir="auto"
+                              data-i18n-attr="placeholder:tool.input.ph"
+                              placeholder="Escribe o pega tu texto…"
+                              rows="6"
+                              autocapitalize="off"
+                              autocorrect="off"
+                              spellcheck="false"
+                              aria-describedby="formatAlert"
+                            ></textarea>
+                            <p class="st-suggestion" id="formatSuggestion" hidden></p>
+                            <p class="st-alert" role="alert" id="formatAlert" tabindex="-1" hidden></p>
+                          </section>
+                          <section class="st-panel st-panel--output">
+                            <div class="st-panel-head">
+                              <label class="st-panel-label" for="output">Output</label>
+                              <small class="st-char-count" id="outputCount">0 characters</small>
+                            </div>
+                            <textarea
+                              id="output"
+                              dir="auto"
+                              data-i18n-attr="placeholder:tool.output.ph"
+                              placeholder="El resultado aparece aquí mientras escribes"
+                              rows="6"
+                              readonly
+                              aria-live="polite"
+                            ></textarea>
+                          </section>
+                        </div>
+                      </div>
+                      <div class="st-actions">
+                        <button id="swapBtn" type="button" class="btn btn--ghost btn--small" hidden>
+                          <span aria-hidden="true">⇄</span>&nbsp;<span data-i18n="tool.swap">Invertir</span>
+                        </button>
+                        <button id="resetInputBtn" type="button" class="btn btn--ghost btn--small" data-i18n="tool.clear">Borrar</button>
+                        <button id="copyOutputBtn" type="button" class="btn st-action-primary" data-i18n="tool.copy">Copiar resultado</button>
+                      </div>
+                    </form>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="wrap">
+          <article class="st-seo-content">
+            <div>
+              <h2>Ejemplo</h2>
+              <div class="st-table-scroll">
+                <table>
+                  <thead>
+                    <tr><th scope="col">Entrada</th><th scope="col">Salida</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code dir="ltr">Hello World</code></td><td><code dir="ltr">HELLO WORLD</code></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h2>Preguntas frecuentes</h2>
+              <luz-faq>
+                <details class="luz-faq__item">
+                  <summary class="luz-faq__question">¿Se puede deshacer mayúsculas?</summary>
+                  <div class="luz-faq__answer" id="faq-1">
+                    <p>No directamente: esta transformación solo va en un sentido, así que no siempre se puede recuperar el texto original a partir del resultado.</p>
+                  </div>
+                </details>
+                <details class="luz-faq__item">
+                  <summary class="luz-faq__question">¿Funciona bien con tildes y emoji?</summary>
+                  <div class="luz-faq__answer" id="faq-2">
+                    <p>Sí. Codifica y decodifica bytes UTF-8 reales, así que caracteres como á, ñ, € y los emoji funcionan bien, no solo el ASCII.</p>
+                  </div>
+                </details>
+                <details class="luz-faq__item">
+                  <summary class="luz-faq__question">¿Mi texto se sube a algún sitio?</summary>
+                  <div class="luz-faq__answer" id="faq-3">
+                    <p>No. Todo funciona en tu navegador, en JavaScript: nada de lo que escribes sale de tu dispositivo.</p>
+                  </div>
+                </details>
+              </luz-faq>
+            </div>
+            <div>
+              <h2>Transformadores relacionados</h2>
+              <ul class="st-seo-links">
+                <li><a href="../trim/">RECORTAR ESPACIOS</a></li>
+                <li><a href="../lower-case/">MINÚSCULAS</a></li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <nav class="tabbar" data-i18n-attr="aria-label:tab.aria" aria-label="Principal">
+          <a href="../../#top"><svg aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="tab.home">Inicio</span></a>
+          <a href="../../#formats"><svg aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="tab.formats">Formatos</span></a>
+          <a href="../../help/"><svg aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="tab.help">Ayuda</span></a>
+          <button type="button" data-install><svg aria-hidden="true"><use href="#i-install"/></svg><span data-i18n="tab.install">Instalar</span></button>
+        </nav>
+        <footer class="foot">
+          <div class="wrap foot-in">
+            <div class="foot-brand">
+              <span class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>String Transformer</span></span>
+              <p data-i18n="foot.tagline">Conversores de texto que funcionan en tu navegador. Tu texto no sale de tu dispositivo.</p>
+            </div>
+            <nav class="foot-col" data-i18n-attr="aria-label:foot.formats" aria-label="Formatos">
+              <h2 data-i18n="foot.formats">Formatos</h2>
+              <ul>
+                <li><a href="../../#camelCase">camelCase</a></li>
+                <li><a href="../../#ASCIIToBase64" data-i18n="mega.base64">Codificar en Base64</a></li>
+                <li><a href="../../#urlEncode" data-i18n="mega.url">Codificar URL</a></li>
+                <li><a href="../../#sha256">SHA-256</a></li>
+              </ul>
+            </nav>
+            <nav class="foot-col" data-i18n-attr="aria-label:foot.help" aria-label="Ayuda">
+              <h2 data-i18n="foot.help">Ayuda</h2>
+              <ul>
+                <li><a href="../../help/" data-i18n="nav.help">Ayuda</a></li>
+                <li><a href="../../#formats" data-i18n="foot.all">Todos los formatos</a></li>
+                <li><a href="../../#features" data-i18n="foot.why">Por qué String Transformer</a></li>
+                <li><a href="https://github.com/nandomunoz/string-transformer">GitHub</a></li>
+              </ul>
+            </nav>
+          </div>
+          <div class="wrap legal">
+            <small>© 2026 <a title="Author Site" href="https://nandomunoz.com/">Nando Muñoz</a> · <a title="LUZ design system" href="https://luzds.com/">Design with LUZ</a> · <a title="MIT License" href="https://opensource.org/licenses/MIT">MIT</a></small>
+          </div>
+        </footer>
+  </body>
+</html>

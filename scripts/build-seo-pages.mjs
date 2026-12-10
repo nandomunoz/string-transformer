@@ -1,12 +1,23 @@
 #!/usr/bin/env node
-// Generates one static, crawlable landing page per transformer (t/<slug>/),
-// sitemap.xml and robots.txt. The directory of every format is a section of the
-// home page, not a page of its own.
+// Generates every page of the site that is not hand-written, in each language:
 //
-// Why: a single-page app with an in-JS menu has nothing for search engines to
-// index per keyword ("camel case converter", "base64 decode online"...). This
-// script produces real, unique HTML per transformer while reusing the exact
-// same app shell/JS/CSS, so every page is also a fully working tool.
+//   /                  index.html, hand-written in English (not generated)
+//   /es/  /ar/         the home page in Spanish and Arabic, made from index.html
+//   <lang>/help/       the help page
+//   <lang>/t/<slug>/   one crawlable landing page per transformer
+//
+// plus sitemap.xml and robots.txt. English lives at the site root; every other
+// language under its own directory. Each language is a page of its own, with
+// its own address, as LUZ's <luz-lang-switch> expects.
+//
+// Why landing pages: a single-page app with an in-JS menu has nothing for
+// search engines to index per keyword ("camel case converter", "base64 decode
+// online"...). This script produces real, unique HTML per transformer while
+// reusing the exact same app shell/JS/CSS, so every page is also a working tool.
+//
+// Nothing of the app's markup is duplicated here: the form, the header, the
+// footer and the head's bootstrap script are extracted from index.html between
+// their <!-- st:... --> markers, and put into a language with applyI18n().
 //
 // Vanilla Node only, no dependencies, no bundler.
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
@@ -19,15 +30,17 @@ import { findOppositeId } from "../src/js/data/opposites.js";
 import { base64UrlEncode } from "../src/js/modules/encoding.js";
 import { escapeHtml2String } from "../src/js/modules/converters.js";
 import { toWords } from "../src/js/modules/text.js";
+import { LANGUAGES, DEFAULT_LANG, createI18n } from "../src/js/i18n.js";
+import { applyI18n, renderLangSwitch } from "./localise.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.join(__dirname, "..");
-const OUTPUT_DIR = path.join(ROOT_DIR, "t");
 
 // Relative paths (not a hardcoded absolute prefix) so the generated pages work
 // under any subpath/domain and can be tested with a plain static server.
 const BASE_URL = "https://nandomunoz.github.io/string-transformer/";
 const DEFAULT_SAMPLE = "Hello World";
+const LANG_CODES = Object.keys(LANGUAGES);
 
 const esc = (str) => escapeHtml2String(String(str));
 
@@ -35,6 +48,44 @@ const idToSlug = (id) =>
   toWords(id)
     .join("-")
     .toLowerCase();
+
+/** The directory of a language under the site root: "" for English, "es/". */
+const langDir = (code) => (code === DEFAULT_LANG ? "" : `${code}/`);
+
+/**
+ * Where a page is and how it reaches the rest of the site.
+ * @param {string} code language of the page
+ * @param {string} pagePath its path inside the language: "", "help/", "t/camel-case/"
+ */
+function pageContext(code, pagePath) {
+  const depth = pagePath.split("/").filter(Boolean).length;
+  // To the home page of this language, and to the root of the site (assets).
+  const toLangRoot = "../".repeat(depth);
+  const toSiteRoot = toLangRoot + (code === DEFAULT_LANG ? "" : "../");
+  const languages = LANG_CODES.map((other) => ({
+    code: other,
+    name: LANGUAGES[other].name,
+    dir: LANGUAGES[other].dir,
+    href: `${toSiteRoot}${langDir(other)}${pagePath}` || "./",
+    url: `${BASE_URL}${langDir(other)}${pagePath}`,
+  }));
+  return { code, pagePath, toLangRoot, toSiteRoot, languages, url: `${BASE_URL}${langDir(code)}${pagePath}` };
+}
+
+/** <html>: language, direction, theme, and where this page is in each language
+ *  (the bootstrap script in <head> reads data-langs to follow the browser's). */
+const htmlTag = (ctx) =>
+  `<html lang="${ctx.code}" dir="${LANGUAGES[ctx.code].dir}" data-theme="granate" data-langs="${ctx.languages
+    .map((language) => `${language.code}:${language.href}`)
+    .join(" ")}">`;
+
+const alternateLinks = (ctx) =>
+  [
+    ...ctx.languages.map(
+      (language) => `    <link rel="alternate" hreflang="${language.code}" href="${language.url}" />`
+    ),
+    `    <link rel="alternate" hreflang="x-default" href="${ctx.languages[0].url}" />`,
+  ].join("\n");
 
 async function getSample(id) {
   if (id === "jwtDecode") {
@@ -56,84 +107,63 @@ async function getSample(id) {
   return DEFAULT_SAMPLE;
 }
 
-function buildFaq({ id, entry, oppositeId }) {
+function buildFaq({ id, entry, oppositeId, i18n }) {
+  const { t } = i18n;
   const reversibility =
     oppositeId == null
-      ? "Not directly — this transformation is one-way, so the exact original text can't always be reconstructed from the output alone."
+      ? t("seo.a.oneWay")
       : oppositeId === id
-      ? `Yes — run ${entry.title} on the result again and you'll get the original text back.`
-      : `Yes — use "${(msg[oppositeId] || {}).title || oppositeId}" to convert the output back to the original text.`;
+      ? t("seo.a.self", { title: entry.title })
+      : t("seo.a.opposite", { opposite: (i18n.msg[oppositeId] || {}).title || oppositeId });
 
   return [
-    { q: `Is ${entry.title.toLowerCase()} reversible?`, a: reversibility },
-    {
-      q: "Does it handle accented letters and emoji correctly?",
-      a: "Yes. It encodes and decodes real UTF-8 bytes, so characters like á, ñ, €, and emoji work correctly — not just plain ASCII.",
-    },
-    {
-      q: "Is my text uploaded anywhere?",
-      a: "No. Everything runs locally in your browser in vanilla JavaScript — nothing you type ever leaves your device.",
-    },
+    { q: t("seo.q.reversible", { title: entry.title.toLowerCase() }), a: reversibility },
+    { q: t("seo.q.utf8"), a: t("seo.a.utf8") },
+    { q: t("seo.q.private"), a: t("seo.a.private") },
   ];
 }
 
 // LUZ's <luz-faq>: one native <details> per question, each answer with its own
-// id (the page has one FAQ, so a running number is enough).
-function renderFaqHtml(faqs) {
+// id (a running number, or the question's own id on the help page).
+function renderFaqHtml(faqs, indent) {
+  const pad = " ".repeat(indent);
   const items = faqs
     .map(
-      (faq, index) => `                <details class="luz-faq__item">
-                  <summary class="luz-faq__question">${esc(faq.q)}</summary>
-                  <div class="luz-faq__answer" id="faq-${index + 1}">
-                    <p>${esc(faq.a)}</p>
-                  </div>
-                </details>`
+      (faq, index) => `${pad}  <details class="luz-faq__item">
+${pad}    <summary class="luz-faq__question">${esc(faq.q)}</summary>
+${pad}    <div class="luz-faq__answer" id="faq-${faq.id ?? index + 1}">
+${pad}      <p>${esc(faq.a)}</p>
+${pad}    </div>
+${pad}  </details>`
     )
     .join("\n");
-  return `              <luz-faq>
+  return `${pad}<luz-faq>
 ${items}
-              </luz-faq>`;
+${pad}</luz-faq>`;
 }
 
-function renderJsonLd({ id, entry, slug, faqs }) {
-  const data = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "SoftwareApplication",
-        name: `${entry.title} — String Transformer`,
-        applicationCategory: "UtilitiesApplication",
-        operatingSystem: "Any",
-        url: `${BASE_URL}t/${slug}/`,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        description: entry.description,
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: faqs.map((faq) => ({
-          "@type": "Question",
-          name: faq.q,
-          acceptedAnswer: { "@type": "Answer", text: faq.a },
-        })),
-      },
-    ],
-  };
-  return JSON.stringify(data, null, 2);
-}
+const faqJsonLd = (faqs) => ({
+  "@type": "FAQPage",
+  mainEntity: faqs.map((faq) => ({
+    "@type": "Question",
+    name: faq.q,
+    acceptedAnswer: { "@type": "Answer", text: faq.a },
+  })),
+});
 
-function renderRelatedLinks({ id, entry, pagesById }) {
+function renderRelatedLinks({ id, entry, pagesById, i18n }) {
   const related = Object.values(pagesById)
-    .filter((page) => page.entry.category === entry.category && page.id !== id)
+    .filter((page) => msg[page.id].category === msg[id].category && page.id !== id)
     .slice(0, 6);
   if (related.length === 0) return "";
   const items = related
     .map(
       (page) =>
-        `                <li><a href="../${page.slug}/">${esc(page.entry.title)}</a></li>`
+        `                <li><a href="../${page.slug}/">${esc(i18n.msg[page.id].title)}</a></li>`
     )
     .join("\n");
   return `            <div>
-              <h2>Related transformers</h2>
+              <h2>${esc(i18n.t("seo.related"))}</h2>
               <ul class="st-seo-links">
 ${items}
               </ul>
@@ -159,6 +189,16 @@ function extractMarkedBlock(html, name) {
   return html.slice(start + open.length, end).trim();
 }
 
+/** Swaps what is between a pair of markers, keeping the markers. */
+function replaceMarkedBlock(html, name, content) {
+  const open = `<!-- st:${name} -->`;
+  const close = `<!-- /st:${name} -->`;
+  const start = html.indexOf(open);
+  const end = html.indexOf(close);
+  if (start === -1 || end === -1) throw new Error(`missing the ${open} ... ${close} markers`);
+  return html.slice(0, start + open.length) + content + html.slice(end);
+}
+
 /** Re-indents an extracted block so the generated HTML stays readable. */
 function indentBlock(block, spaces) {
   const pad = " ".repeat(spaces);
@@ -170,11 +210,11 @@ function indentBlock(block, spaces) {
 
 /**
  * The header and footer are written once, in index.html, with links relative
- * to the site root ("t/camel-case/", "#features"). A generated page lives a
- * level or two deeper, so every relative link gets the page's way back to the
- * root put in front of it. Absolute URLs are left alone.
+ * to the home page ("help/", "#features"). A generated page lives a level or
+ * two deeper, so every relative link gets the page's way back to the home page
+ * of its language put in front of it. Absolute URLs are left alone.
  * @param {string} html a block extracted from index.html
- * @param {string} prefix path from the page to the site root, e.g. "../../"
+ * @param {string} prefix path from the page to its language's home, e.g. "../../"
  */
 function rebaseLinks(html, prefix) {
   // Only <a> links: `<use href="#i-mark">` points at an icon on the same page.
@@ -183,104 +223,241 @@ function rebaseLinks(html, prefix) {
   );
 }
 
-function renderTransformerPage({
-  id,
-  entry,
-  slug,
-  sample,
-  output,
-  faqs,
-  pagesById,
-  shell,
-}) {
-  const pageTitle = `${entry.title} — Free Online Converter`;
-  const metaDescription = `${entry.description}. Free, instant, and works offline — nothing leaves your browser.`;
+/**
+ * The header or the footer of index.html, for one generated page: in its
+ * language, with its links rebased and its own language switch.
+ */
+function chrome(block, { ctx, i18n, vars, current }) {
+  let html = rebaseLinks(applyI18n(block, i18n.t, vars), ctx.toLangRoot);
+  if (html.includes("<!-- st:lang -->")) {
+    html = replaceMarkedBlock(
+      html,
+      "lang",
+      `\n${indentBlock(renderLangSwitch({ current: ctx.code, t: i18n.t, languages: ctx.languages }), 6)}\n      `
+    );
+  }
+  // The page's own link in the header and the bottom bar is marked as current.
+  if (current) {
+    html = html.replaceAll(`href="${ctx.toLangRoot}${current}"`, 'href="./" aria-current="page"');
+  }
+  return html;
+}
 
+/** <head> of a generated page, up to and including the bootstrap script. */
+function renderHead({ ctx, shell, title, description }) {
+  const root = ctx.toSiteRoot;
   return `<!DOCTYPE html>
-<html lang="en">
+${htmlTag(ctx)}
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <title>${esc(pageTitle)} | String Transformer</title>
-    <meta name="description" content="${esc(metaDescription)}" />
-    <link rel="canonical" href="${BASE_URL}t/${slug}/" />
-    <meta name="theme-color" content="#1c1712" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
-    <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
-    <link rel="manifest" href="../../manifest.json" />
+    <title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}" />
+    <link rel="canonical" href="${ctx.url}" />
+${alternateLinks(ctx)}
+    <meta name="theme-color" content="#3d0b17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#5b1022" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="${root}favicon.svg" />
+    <link rel="manifest" href="${root}manifest.json" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="${esc(pageTitle)}" />
-    <meta property="og:description" content="${esc(metaDescription)}" />
-    <meta property="og:url" content="${BASE_URL}t/${slug}/" />
+    <meta property="og:title" content="${esc(title)}" />
+    <meta property="og:description" content="${esc(description)}" />
+    <meta property="og:url" content="${ctx.url}" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="${esc(pageTitle)}" />
-    <meta name="twitter:description" content="${esc(metaDescription)}" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(description)}" />
 
-    <link rel="stylesheet" href="../../src/css/vendor/luz/luz-tokens.css" />
-    <link rel="stylesheet" href="../../src/css/vendor/luz/faq.css" />
-    <link rel="stylesheet" href="../../style.css" />
-${indentBlock(shell.themeBootstrap, 4)}
+    <link rel="stylesheet" href="${root}src/css/vendor/luz/luz-tokens.css" />
+    <link rel="stylesheet" href="${root}src/css/vendor/luz/lang-switch.css" />
+    <link rel="stylesheet" href="${root}src/css/vendor/luz/faq.css" />
+    <link rel="stylesheet" href="${root}style.css" />
+${indentBlock(shell.bootstrap, 4)}`;
+}
+
+function renderTransformerPage({ id, slug, sample, output, pagesById, shell, i18n, vars }) {
+  const { t } = i18n;
+  const ctx = pageContext(i18n.lang, `t/${slug}/`);
+  const entry = i18n.msg[id];
+  const faqs = buildFaq({ id, entry, oppositeId: findOppositeId(id), i18n });
+  const pageTitle = t("seo.title", { title: entry.title });
+  const metaDescription = t("seo.metaDescription", { description: entry.description });
+  const jsonLd = JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          name: `${entry.title} — String Transformer`,
+          applicationCategory: "UtilitiesApplication",
+          operatingSystem: "Any",
+          url: ctx.url,
+          inLanguage: ctx.code,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          description: entry.description,
+        },
+        faqJsonLd(faqs),
+      ],
+    },
+    null,
+    2
+  );
+
+  return `${renderHead({ ctx, shell, title: `${pageTitle} | String Transformer`, description: metaDescription })}
     <script>
       if (!location.hash) location.hash = "#${id}";
     </script>
-    <script type="module" src="../../index.js"></script>
+    <script type="module" src="${ctx.toSiteRoot}index.js"></script>
     <script type="application/ld+json">
-${renderJsonLd({ id, entry, slug, faqs })}
+${jsonLd}
     </script>
   </head>
   <body>
-    <a class="st-skip-link" href="#input">Skip to the converter</a>
-${indentBlock(rebaseLinks(shell.header, "../../"), 4)}
+    <a class="st-skip-link" href="#input">${esc(t("skip"))}</a>
+${indentBlock(chrome(shell.header, { ctx, i18n, vars }), 4)}
     <main id="main">
       <section class="hero hero--page" id="top" aria-labelledby="hero-title">
         <div class="wrap">
-          <p class="label">${esc(entry.category || "Transformer")}</p>
+          <p class="label">${esc(i18n.category(entry.category) || "Transformer")}</p>
           <h1 id="hero-title">${esc(pageTitle)}</h1>
-          <p class="sub">${esc(entry.description)}. Type or paste your text in the tool below to convert it instantly.</p>
-${indentBlock(shell.app, 10)}
+          <p class="sub">${esc(t("seo.sub", { description: entry.description }))}</p>
+${indentBlock(applyI18n(shell.app, t, vars), 10)}
         </div>
       </section>
       <section class="sec">
         <div class="wrap">
           <article class="st-seo-content">
             <div>
-              <h2>Example</h2>
+              <h2>${esc(t("seo.example"))}</h2>
               <div class="st-table-scroll">
                 <table>
                   <thead>
-                    <tr><th scope="col">Input</th><th scope="col">Output</th></tr>
+                    <tr><th scope="col">${esc(t("seo.input"))}</th><th scope="col">${esc(t("seo.output"))}</th></tr>
                   </thead>
                   <tbody>
-                    <tr><td><code>${esc(sample)}</code></td><td><code>${esc(output)}</code></td></tr>
+                    <tr><td><code dir="ltr">${esc(sample)}</code></td><td><code dir="ltr">${esc(output)}</code></td></tr>
                   </tbody>
                 </table>
               </div>
             </div>
             <div>
-              <h2>Frequently asked questions</h2>
-${renderFaqHtml(faqs)}
+              <h2>${esc(t("seo.faq"))}</h2>
+${renderFaqHtml(faqs, 14)}
             </div>
-${renderRelatedLinks({ id, entry, pagesById })}
+${renderRelatedLinks({ id, entry, pagesById, i18n })}
           </article>
         </div>
       </section>
     </main>
-${indentBlock(rebaseLinks(shell.footer, "../../"), 4)}
+${indentBlock(chrome(shell.footer, { ctx, i18n, vars }), 4)}
   </body>
 </html>
 `;
 }
 
-function renderSitemap(pagesById) {
-  const urls = [
-    `${BASE_URL}`,
-    ...Object.values(pagesById).map((page) => `${BASE_URL}t/${page.slug}/`),
-  ];
-  const entries = urls
-    .map((url) => `  <url>\n    <loc>${url}</loc>\n  </url>`)
-    .join("\n");
+/**
+ * The help page (<lang>/help/index.html): the questions of src/js/data/faq.js
+ * as one <luz-faq>, with a search box that src/js/modules/help.js wires. It
+ * shares the header and footer of index.html and has no tool.
+ */
+function renderHelpPage({ shell, i18n, vars }) {
+  const { t } = i18n;
+  const ctx = pageContext(i18n.lang, "help/");
+  const faqs = i18n.faq;
+  const jsonLd = JSON.stringify({ "@context": "https://schema.org", inLanguage: ctx.code, ...faqJsonLd(faqs) }, null, 2);
+  const current = "help/";
+
+  return `${renderHead({ ctx, shell, title: t("help.metaTitle"), description: t("help.metaDescription") })}
+    <script type="module" src="${ctx.toSiteRoot}index.js"></script>
+    <script type="application/ld+json">
+${jsonLd}
+    </script>
+  </head>
+  <body>
+    <a class="st-skip-link" href="#helpSearch">${esc(t("help.skip"))}</a>
+${indentBlock(chrome(shell.header, { ctx, i18n, vars, current }), 4)}
+    <main id="main">
+      <section class="hero hero--page" id="top" aria-labelledby="hero-title">
+        <div class="wrap">
+          <h1 id="hero-title">${esc(t("help.title"))}</h1>
+          <p class="sub">${esc(t("help.sub"))}</p>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="wrap wrap--narrow">
+          <div class="dir-search">
+            <label class="sr-only" for="helpSearch">${esc(t("help.searchLabel"))}</label>
+            <input
+              id="helpSearch"
+              type="search"
+              placeholder="${esc(t("help.search.ph"))}"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              aria-controls="helpList"
+            />
+          </div>
+          <p class="dir-status" id="helpStatus" role="status" aria-live="polite"></p>
+          <div class="help-card" id="helpList">
+${renderFaqHtml(faqs, 12)}
+          </div>
+          <p class="help-empty" id="helpEmpty" hidden>${t("help.none")}</p>
+          <p class="help-back"><a href="${ctx.toLangRoot}">${esc(t("help.back"))}</a></p>
+        </div>
+      </section>
+    </main>
+${indentBlock(chrome(shell.footer, { ctx, i18n, vars, current }), 4)}
+  </body>
+</html>
+`;
+}
+
+/**
+ * The home page in another language: index.html itself, with its text, its
+ * head and its paths changed. English is index.html as it is written.
+ */
+function renderHomePage({ indexHtml, i18n, vars }) {
+  const { t } = i18n;
+  const ctx = pageContext(i18n.lang, "");
+  const english = createI18n(DEFAULT_LANG).t;
+  const swap = (html, from, to, what) => {
+    if (!html.includes(from)) throw new Error(`index.html: ${what} not found, the home page cannot be translated`);
+    return html.replaceAll(from, to);
+  };
+  const meta = (html, attribute, value) => {
+    const pattern = new RegExp(`(<meta\\s+${attribute}\\s+content=")[^"]*(")`, "g");
+    if (!pattern.test(html)) throw new Error(`index.html: <meta ${attribute}> not found`);
+    return html.replace(pattern, (match, open, close) => open + esc(value) + close);
+  };
+
+  let html = applyI18n(indexHtml, t, vars);
+  html = html.replace(/<html\b[^>]*>/, htmlTag(ctx));
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(t("meta.title"))}</title>`);
+  html = meta(html, 'name="description"', t("meta.description"));
+  html = meta(html, 'property="og:title"', t("meta.title"));
+  html = meta(html, 'name="twitter:title"', t("meta.title"));
+  html = meta(html, 'property="og:description"', t("meta.social"));
+  html = meta(html, 'name="twitter:description"', t("meta.social"));
+  html = meta(html, 'property="og:url"', ctx.url);
+  html = swap(html, `<link rel="canonical" href="${BASE_URL}" />`, `<link rel="canonical" href="${ctx.url}" />`, "the canonical link");
+  // JSON-LD: the description and the address of this language's page.
+  html = swap(html, JSON.stringify(english("meta.ld")), JSON.stringify(t("meta.ld")), "the JSON-LD description");
+  html = swap(html, `"url": "${BASE_URL}"`, `"url": "${ctx.url}",\n        "inLanguage": "${ctx.code}"`, "the JSON-LD url");
+  // Stylesheets, scripts, the icon and the manifest live at the site root.
+  html = html.replace(
+    /(<link\b[^>]*?\shref="|<script\b[^>]*?\ssrc=")(?![a-z][a-z0-9+.-]*:|\/|#)/gi,
+    (match, open) => open + ctx.toSiteRoot
+  );
+  return replaceMarkedBlock(
+    html,
+    "lang",
+    `\n${indentBlock(renderLangSwitch({ current: ctx.code, t, languages: ctx.languages }), 10)}\n          `
+  );
+}
+
+function renderSitemap(urls) {
+  const entries = urls.map((url) => `  <url>\n    <loc>${url}</loc>\n  </url>`).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
 }
 
@@ -288,53 +465,74 @@ function renderRobots() {
   return `User-agent: *\nAllow: /\n\nSitemap: ${BASE_URL}sitemap.xml\n`;
 }
 
+async function writePage(relativePath, html) {
+  const file = path.join(ROOT_DIR, relativePath, "index.html");
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, html, "utf8");
+}
+
 async function main() {
   const indexHtml = await readFile(path.join(ROOT_DIR, "index.html"), "utf8");
   const shell = {
     app: extractMarkedBlock(indexHtml, "app"),
-    themeBootstrap: extractMarkedBlock(indexHtml, "theme-bootstrap"),
+    bootstrap: extractMarkedBlock(indexHtml, "theme-bootstrap"),
     header: extractMarkedBlock(indexHtml, "header"),
     footer: extractMarkedBlock(indexHtml, "footer"),
   };
 
-  await rm(OUTPUT_DIR, { recursive: true, force: true });
-  await mkdir(OUTPUT_DIR, { recursive: true });
+  // Everything this script writes, so a removed page or language leaves nothing behind.
+  const generated = ["t", "help", ...LANG_CODES.filter((code) => code !== DEFAULT_LANG)];
+  await Promise.all(
+    generated.map((dir) => rm(path.join(ROOT_DIR, dir), { recursive: true, force: true }))
+  );
 
   const ids = Object.keys(transformers);
+  const groups = new Set(ids.map((id) => msg[id].category));
+  // The figures the hand-written text of index.html carries ({n} formats, {g} groups).
+  const vars = { n: ids.length, g: groups.size };
+
   const pagesById = {};
   ids.forEach((id) => {
-    const entry = msg[id] || msg.defaultConverter;
-    pagesById[id] = { id, slug: idToSlug(id), entry };
+    pagesById[id] = { id, slug: idToSlug(id) };
   });
 
+  // The example of each landing page is computed once: it is the same in every language.
+  const samples = {};
   for (const id of ids) {
-    const { slug, entry } = pagesById[id];
     const sample = await getSample(id);
     const result = await strTo({ mode: id, str: sample, transformers });
-    const output = result.ok ? result.value : "";
-    const oppositeId = findOppositeId(id);
-    const faqs = buildFaq({ id, entry, oppositeId });
-
-    const html = renderTransformerPage({
-      id,
-      entry,
-      slug,
-      sample,
-      output,
-      faqs,
-      pagesById,
-      shell,
-    });
-
-    const pageDir = path.join(OUTPUT_DIR, slug);
-    await mkdir(pageDir, { recursive: true });
-    await writeFile(path.join(pageDir, "index.html"), html, "utf8");
+    samples[id] = { sample, output: result.ok ? result.value : "" };
   }
 
-  await writeFile(path.join(ROOT_DIR, "sitemap.xml"), renderSitemap(pagesById), "utf8");
+  const urls = [];
+  for (const code of LANG_CODES) {
+    const i18n = createI18n(code);
+    const dir = langDir(code);
+
+    if (code !== DEFAULT_LANG) {
+      await writePage(dir, renderHomePage({ indexHtml, i18n, vars }));
+    }
+    urls.push(`${BASE_URL}${dir}`);
+
+    await writePage(`${dir}help`, renderHelpPage({ shell, i18n, vars }));
+    urls.push(`${BASE_URL}${dir}help/`);
+
+    for (const id of ids) {
+      const { slug } = pagesById[id];
+      await writePage(
+        `${dir}t/${slug}`,
+        renderTransformerPage({ id, slug, ...samples[id], pagesById, shell, i18n, vars })
+      );
+      urls.push(`${BASE_URL}${dir}t/${slug}/`);
+    }
+  }
+
+  await writeFile(path.join(ROOT_DIR, "sitemap.xml"), renderSitemap(urls), "utf8");
   await writeFile(path.join(ROOT_DIR, "robots.txt"), renderRobots(), "utf8");
 
-  console.log(`Generated ${ids.length} transformer pages + sitemap.xml + robots.txt`);
+  console.log(
+    `Generated ${LANG_CODES.length} languages (${LANG_CODES.join(", ")}): ${ids.length} transformer pages and a help page each, ${LANG_CODES.length - 1} translated home pages, sitemap.xml and robots.txt`
+  );
 }
 
 main().catch((err) => {

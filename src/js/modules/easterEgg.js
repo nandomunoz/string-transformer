@@ -4,40 +4,45 @@ import {
   ASSUMED_GUESSES_PER_SECOND_LABEL,
 } from "./passwordGenerator.js";
 
-// Static markup, no user data interpolated — safe to build with innerHTML.
+import { i18n } from "../i18n.js";
+
+const { t } = i18n;
+
+// Static markup from our own dictionaries (src/js/data/i18n/), no user data
+// interpolated — safe to build with innerHTML.
 const DIALOG_HTML = `
   <article>
     <header>
-      <button aria-label="Close" class="close" type="button"></button>
-      <h3 id="pwdDialogTitle">🔐 Secure password generator</h3>
+      <button aria-label="${t("egg.close")}" class="close" type="button"></button>
+      <h3 id="pwdDialogTitle">${t("egg.title")}</h3>
     </header>
-    <p>Generated locally with <code>crypto.getRandomValues()</code> — nothing ever leaves your browser.</p>
+    <p>${t("egg.intro")}</p>
 
     <div class="st-pwd-output">
-      <input type="text" id="pwdOutput" readonly aria-label="Generated password" />
-      <button type="button" id="pwdCopyBtn" class="outline">Copy</button>
+      <input type="text" id="pwdOutput" readonly dir="ltr" aria-label="${t("egg.output")}" />
+      <button type="button" id="pwdCopyBtn" class="outline">${t("egg.copy")}</button>
     </div>
     <p class="st-pwd-meta" id="pwdMeta"></p>
     <p class="st-pwd-crack-time" id="pwdCrackTime" hidden></p>
 
     <fieldset>
-      <label for="pwdLength">Length: <output id="pwdLengthValue">20</output></label>
+      <label for="pwdLength">${t("egg.length")} <output id="pwdLengthValue">20</output></label>
       <input type="range" id="pwdLength" min="12" max="64" value="20" />
     </fieldset>
 
     <fieldset class="st-pwd-grid">
-      <label><input type="checkbox" id="pwdLowercase" checked /> Lowercase (a-z)</label>
-      <label><input type="checkbox" id="pwdUppercase" checked /> Uppercase (A-Z)</label>
-      <label><input type="checkbox" id="pwdNumbers" checked /> Numbers (0-9)</label>
-      <label><input type="checkbox" id="pwdSymbols" checked /> Symbols (!@#$...)</label>
-      <label><input type="checkbox" id="pwdExtendedSymbols" /> Extended symbols (€£¥...)</label>
-      <label><input type="checkbox" id="pwdExcludeSimilar" /> Exclude similar (l 1 I o O 0)</label>
-      <label><input type="checkbox" id="pwdExcludeAmbiguous" /> Exclude ambiguous ({ } [ ] ( ) ...)</label>
-      <label><input type="checkbox" id="pwdEnsureAllTypes" checked /> Include every selected type</label>
+      <label><input type="checkbox" id="pwdLowercase" checked /> ${t("egg.lower")}</label>
+      <label><input type="checkbox" id="pwdUppercase" checked /> ${t("egg.upper")}</label>
+      <label><input type="checkbox" id="pwdNumbers" checked /> ${t("egg.numbers")}</label>
+      <label><input type="checkbox" id="pwdSymbols" checked /> ${t("egg.symbols")}</label>
+      <label><input type="checkbox" id="pwdExtendedSymbols" /> ${t("egg.extended")}</label>
+      <label><input type="checkbox" id="pwdExcludeSimilar" /> ${t("egg.similar")}</label>
+      <label><input type="checkbox" id="pwdExcludeAmbiguous" /> ${t("egg.ambiguous")}</label>
+      <label><input type="checkbox" id="pwdEnsureAllTypes" checked /> ${t("egg.every")}</label>
     </fieldset>
 
     <footer>
-      <button type="button" id="pwdGenerateBtn">🎲 Generate another</button>
+      <button type="button" id="pwdGenerateBtn">${t("egg.generate")}</button>
     </footer>
   </article>
 `;
@@ -56,10 +61,10 @@ const CHECKBOX_OPTION_IDS = {
 const MODAL_ANIMATION_MS = 200;
 
 function strengthLabel(bits) {
-  if (bits < 50) return "Weak";
-  if (bits < 80) return "Fair";
-  if (bits < 100) return "Strong";
-  return "Very strong";
+  if (bits < 50) return t("egg.weak");
+  if (bits < 80) return t("egg.fair");
+  if (bits < 100) return t("egg.strong");
+  return t("egg.veryStrong");
 }
 
 function buildTriggerButton() {
@@ -67,7 +72,7 @@ function buildTriggerButton() {
   trigger.type = "button";
   trigger.id = "easterEggBtn";
   trigger.className = "st-easter-egg";
-  trigger.setAttribute("aria-label", "Psst... generate a secure password");
+  trigger.setAttribute("aria-label", t("egg.aria"));
   trigger.textContent = "✦";
   return trigger;
 }
@@ -105,10 +110,14 @@ function wireDialog(dialog) {
     try {
       const { password, entropyBits, charsetSize } = generatePassword(readOptions());
       output.value = password;
-      meta.textContent = `${strengthLabel(entropyBits)} · ~${entropyBits} bits of entropy · ${charsetSize} possible characters`;
+      meta.textContent = t("egg.meta", {
+        strength: strengthLabel(entropyBits),
+        bits: entropyBits,
+        size: charsetSize,
+      });
       meta.classList.remove("st-pwd-error");
-      crackTime.textContent = `🛡️ Brute-force estimate: ${estimateCrackTime(entropyBits)} ⓘ`;
-      crackTime.title = `Assumes ${ASSUMED_GUESSES_PER_SECOND_LABEL}`;
+      crackTime.textContent = t("egg.crack", { time: estimateCrackTime(entropyBits) });
+      crackTime.title = t("egg.assumes", { label: ASSUMED_GUESSES_PER_SECOND_LABEL });
       crackTime.hidden = false;
     } catch (err) {
       output.value = "";
@@ -134,12 +143,12 @@ function wireDialog(dialog) {
       .writeText(output.value)
       .then(() => {
         clearTimeout(copyFeedbackTimeoutId);
-        copyBtn.textContent = "Copied ✓";
+        copyBtn.textContent = t("copy.done");
         copyFeedbackTimeoutId = setTimeout(() => (copyBtn.textContent = copyLabel), 2000);
       })
       .catch(() => {
         clearTimeout(copyFeedbackTimeoutId);
-        copyBtn.textContent = "Copy failed";
+        copyBtn.textContent = t("copy.failed");
         copyFeedbackTimeoutId = setTimeout(() => (copyBtn.textContent = copyLabel), 2000);
       });
   });

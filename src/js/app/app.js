@@ -1,10 +1,13 @@
 import { strTo, transformers } from "../core.js";
-import msg from "../data/msg.js";
+import { i18n } from "../i18n.js";
 import { findOppositeId } from "../data/opposites.js";
 import { copyValue, resetInput, debounce } from "../modules/utils.js";
 import { createCommandMenu } from "../modules/commandMenu.js";
 import { createDirectory } from "../modules/directory.js";
 import { detectFormat } from "../modules/detect.js";
+
+// Titles, labels and messages in the page's language (src/js/i18n.js).
+const { t, tn, msg } = i18n;
 
 const form = document.querySelector("#formApp");
 const title = form?.querySelector(".js-st-titleSelected");
@@ -62,7 +65,8 @@ const executeConverter = async ({ mode, str, transformers, outputTextarea }) => 
   if (token !== runToken) return result;
 
   outputTextarea.value = result.ok ? result.value : "";
-  updateFormatAlert(result.error);
+  // The transformer throws its message in English; show the page's language.
+  updateFormatAlert(result.error ? msg[mode]?.format || result.error : result.error);
   updateCharCounts();
   return result;
 };
@@ -75,10 +79,10 @@ const updateFormatAlert = (error) => {
 
 const updateCharCounts = () => {
   if (inputCount && inputTextarea) {
-    inputCount.textContent = `${inputTextarea.value.length} characters`;
+    inputCount.textContent = tn("chars", inputTextarea.value.length);
   }
   if (outputCount && outputTextarea) {
-    outputCount.textContent = `${outputTextarea.value.length} characters`;
+    outputCount.textContent = tn("chars", outputTextarea.value.length);
   }
 };
 
@@ -89,7 +93,7 @@ const updateSwapButton = (transformerId) => {
   swapBtn.dataset.oppositeId = oppositeId || "";
   if (oppositeId) {
     const oppositeTitle = (msg[oppositeId] || {}).title || oppositeId;
-    swapBtn.title = `Switch to ${oppositeTitle} and move the result to the input`;
+    swapBtn.title = t("swap.title", { title: oppositeTitle });
   }
 };
 
@@ -104,11 +108,11 @@ const updateFormatSuggestion = (inputValue, transformerId) => {
   formatSuggestion.hidden = false;
   formatSuggestion.textContent = "";
   const text = document.createElement("span");
-  text.textContent = `This looks like ${guess.label}.`;
+  text.textContent = t("detect.looks", { label: i18n.detectLabel(guess) });
   const switchBtn = document.createElement("button");
   switchBtn.type = "button";
   switchBtn.className = "outline";
-  switchBtn.textContent = `Switch to ${msg[guess.id].title}`;
+  switchBtn.textContent = t("detect.switch", { title: msg[guess.id].title });
   switchBtn.addEventListener("click", () => selectTransformer(guess.id));
   formatSuggestion.append(text, switchBtn);
 };

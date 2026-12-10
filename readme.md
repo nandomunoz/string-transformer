@@ -122,6 +122,10 @@ publishing...) is tracked in [ROADMAP.md](ROADMAP.md).
 
 ---
 
+## 💛 Support the project
+
+This project is free and I maintain it in my spare time. If it is useful to you, you can support it on [GitHub Sponsors](https://github.com/sponsors/nandomunoz).
+
 ## 📄 License
 
 [MIT](LICENSE) — free to use and modify.

@@ -27,33 +27,39 @@
 }
 
 /*
- * On desktop it reads as the blue "to [FORMAT]" button of the tool row: a
- * search field with the brand fill, white text and a chevron. In the phone
- * overlay it turns back into a plain field, so what you type stays legible.
+ * It reads as a select: a white field with a strong border and a chevron. It
+ * is not filled with the brand colour, so "Copy result" stays the one primary
+ * action of the screen.
  */
 .command-menu-field input[type="search"] {
   width: 100%;
-  height: var(--st-tap-target);
+  height: var(--st-control);
   margin: 0;
-  padding: 0 2.25rem 0 1rem;
-  border-radius: 0;
-  border: 1px solid var(--st-blue);
-  background-color: var(--st-blue);
-  color: var(--st-on-blue);
+  padding-block: 0;
+  padding-inline: 0.85rem 2.25rem;
+  border-radius: var(--st-radius);
+  border: 1px solid var(--st-line-strong);
+  background-color: var(--st-field);
+  color: var(--st-ink);
   /* 1rem exactly: anything smaller makes iOS Safari zoom on focus. */
-  font: 600 var(--st-text-base) var(--st-sans);
+  font: 700 var(--st-text-base) var(--st-body);
   text-overflow: ellipsis;
   appearance: none;
   cursor: pointer;
 }
 
 .command-menu-field input[type="search"]::placeholder {
-  color: var(--st-on-blue);
-  opacity: 0.8;
+  color: var(--st-ink-3);
+  opacity: 1;
 }
 
 .command-menu-field input[type="search"]:focus {
   cursor: text;
+}
+
+.command-menu-field input[type="search"]:focus-visible {
+  border-color: var(--st-blue);
+  outline-offset: 0;
 }
 
 .command-menu-field input[type="search"]::-webkit-search-cancel-button {
@@ -62,11 +68,11 @@
 
 .command-menu-chevron {
   position: absolute;
-  right: 0.9rem;
+  inset-inline-end: 0.9rem;
   display: flex;
   align-items: center;
   pointer-events: none;
-  color: var(--st-on-blue);
+  color: var(--st-ink-2);
   font-size: 0.7rem;
   transition: transform var(--st-duration) var(--st-ease);
 }
@@ -82,12 +88,13 @@
   width: auto;
   min-width: var(--st-tap-target);
   min-height: var(--st-tap-target);
-  margin: 0 0 0 var(--st-space-xs);
+  margin: 0;
+  margin-inline-start: var(--st-space-xs);
   padding: 0 var(--st-space-sm);
   border: none;
   background: none;
   color: var(--st-ink-3);
-  font: 400 var(--st-text-sm) var(--st-sans);
+  font: 600 var(--st-text-base) var(--st-body);
   cursor: pointer;
 }
 
@@ -106,9 +113,9 @@
   padding: var(--st-space-2xs);
   list-style: none;
   background-color: var(--st-white);
-  border: 1px solid var(--st-ink);
-  border-radius: 0;
-  box-shadow: var(--st-hard-shadow-sm);
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-radius);
+  box-shadow: var(--st-shadow-pop);
   scrollbar-width: thin;
 }
 
@@ -128,9 +135,9 @@
   padding-bottom: var(--st-space-2xs);
   background-color: var(--st-white);
   color: var(--st-ink-3);
-  font: 500 0.6875rem/1.2 var(--st-mono);
+  font: 700 0.8125rem/1.2 var(--st-body);
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
 }
 
 .command-menu-category:not(:first-child) {
@@ -145,7 +152,7 @@
   min-height: var(--st-tap-target);
   border-radius: var(--st-radius-sm);
   color: var(--st-ink);
-  font: 500 0.95rem/1.3 var(--st-sans);
+  font: 600 1rem/1.3 var(--st-body);
   cursor: pointer;
   /* Titles are short; keep them on one line so the list scans vertically. */
   white-space: nowrap;
@@ -158,7 +165,7 @@
   flex-shrink: 0;
   width: 1.1em;
   font-size: var(--st-text-sm);
-  text-align: right;
+  text-align: end;
   opacity: 0;
 }
 
@@ -171,8 +178,11 @@
 
 .command-menu-option.is-active,
 .command-menu-option:hover {
-  background-color: var(--st-blue);
-  color: var(--st-on-blue);
+  background-color: var(--st-hover);
+}
+
+.command-menu-option[aria-selected="true"] {
+  color: var(--st-blue-lo);
 }
 
 .command-menu-empty {
@@ -215,7 +225,6 @@
     margin-top: var(--st-space-sm);
     padding: 0;
     border: none;
-    border-radius: 0;
     background: none;
     box-shadow: none;
   }

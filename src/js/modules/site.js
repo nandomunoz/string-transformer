@@ -1,53 +1,95 @@
 // Site chrome behaviour shared by every page (home, generated landing pages,
-// the hub): the colour theme, the Convert menu and the Install buttons. It
+// the hub): the colour mode, the Formats menu and the Install buttons. It
 // touches only the header/footer markup, never the tool, so a page without the
 // form (the hub) still gets a working header.
+
+import { i18n } from "../i18n.js";
+
+const { t } = i18n;
 
 const THEME_STORAGE_KEY = "st-theme";
 const TOAST_MS = 6000;
 
 // --- Theme -----------------------------------------------------------------
 
-const applyTheme = (button, theme) => {
-  document.documentElement.dataset.theme = theme;
-  if (!button) return;
-  button.setAttribute("aria-pressed", String(theme === "light"));
-  button.setAttribute(
-    "aria-label",
-    theme === "light" ? "Switch to dark theme" : "Switch to light theme"
-  );
-};
+// The theme is always "granate" (src/css/theme-granate.css); what changes is its
+// mode, which LUZ reads from data-mode: light, dark or high-contrast.
+const THEME_NAME = "granate";
+const MODES = ["light", "dark", "high-contrast"];
+const currentMode = () => document.documentElement.dataset.mode;
 
-const readStoredTheme = () => {
+const systemMode = () =>
+  window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+
+const readStoredMode = () => {
   try {
-    return localStorage.getItem(THEME_STORAGE_KEY);
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    return MODES.includes(stored) ? stored : null;
   } catch {
     // Private mode / storage disabled: fall back to the system preference.
     return null;
   }
 };
 
+const storeMode = (mode) => {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {
+    // Nothing to do: the mode still applies for this session.
+  }
+};
+
+// The mode a click moves to: light, dark, high contrast, and round again.
+const nextMode = (mode) => MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+
 function initTheme() {
   const button = document.querySelector("#themeToggleBtn");
-  // The inline bootstrap in <head> already painted the right theme; this only
-  // takes ownership of it and falls back to the OS preference on first visit.
-  const systemTheme = window.matchMedia("(prefers-color-scheme: light)").matches
-    ? "light"
-    : "dark";
-  applyTheme(button, readStoredTheme() || document.documentElement.dataset.theme || systemTheme);
+
+  const apply = (mode) => {
+    document.documentElement.dataset.theme = THEME_NAME;
+    document.documentElement.dataset.mode = mode;
+    // One button for the three modes: its icon shows the mode in use (CSS)
+    // and its name says both where you are and what a click does.
+    const label = t("mode.label", {
+      current: t(`mode.${mode}`),
+      next: t(`mode.${nextMode(mode)}`),
+    });
+    button?.setAttribute("aria-label", label);
+    button?.setAttribute("title", label);
+  };
+
+  // The inline bootstrap in <head> already painted the right mode; this only
+  // takes ownership of it.
+  const initial = readStoredMode() || currentMode();
+  apply(MODES.includes(initial) ? initial : systemMode());
 
   button?.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    applyTheme(button, next);
+    const next = nextMode(currentMode());
+    apply(next);
+    storeMode(next);
+  });
+}
+
+// --- Language ----------------------------------------------------------------
+
+// The switch is LUZ's <luz-lang-switch>: links, no script. This only remembers
+// which one was followed, so the bootstrap in <head> keeps to it on the next
+// visit instead of following the browser's language again.
+const LANG_STORAGE_KEY = "st-lang";
+
+function initLanguage() {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.(".luz-lang-switch__link");
+    if (!link?.hreflang) return;
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, next);
+      localStorage.setItem(LANG_STORAGE_KEY, link.hreflang);
     } catch {
-      // Nothing to do: the theme still applies for this session.
+      // Nothing to do: the link still goes to that language.
     }
   });
 }
 
-// --- Convert menu ----------------------------------------------------------
+// --- Formats menu ----------------------------------------------------------
 
 // The menu is a native <details>, so it opens with no script; this only closes
 // it on an outside click or Escape.
@@ -103,7 +145,7 @@ function initInstall() {
     deferred = event;
   });
   window.addEventListener("appinstalled", () =>
-    say("Installed. Open it from your dock or home screen.")
+    say(t("install.installed"))
   );
 
   const ua = navigator.userAgent;
@@ -117,30 +159,29 @@ function initInstall() {
 
   buttons.forEach((button) => {
     button.addEventListener("click", async () => {
-      if (isStandalone()) return say("It is already installed: you are using the app.");
+      if (isStandalone()) return say(t("install.already"));
       if (deferred) {
         deferred.prompt();
         const { outcome } = await deferred.userChoice;
         deferred = null;
         return say(
           outcome === "accepted"
-            ? "Installing…"
-            : "No problem. You can install it later from here."
+            ? t("install.installing")
+            : t("install.later")
         );
       }
-      if (isIOS) return say("On iPhone or iPad: tap Share, then Add to Home Screen.");
+      if (isIOS) return say(t("install.ios"));
       if (isFirefox)
-        return say(
-          "Firefox on desktop cannot install web apps. Open this page in Chrome or Edge to install it."
-        );
-      if (isSafari) return say("In Safari on Mac: File, then Add to Dock.");
-      say("Use the install icon in the address bar, or the browser menu, to install the app.");
+        return say(t("install.firefox"));
+      if (isSafari) return say(t("install.safari"));
+      say(t("install.generic"));
     });
   });
 }
 
 export function initSite() {
   initTheme();
+  initLanguage();
   initMegaMenu();
   initInstall();
 }

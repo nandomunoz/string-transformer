@@ -1,6 +1,6 @@
 // Bump on every release: the activate handler deletes every other cache, which
 // is what actually evicts stale assets.
-const CACHE_NAME = "string-transformer-v4";
+const CACHE_NAME = "string-transformer-v9";
 
 // The shell needed to render something usable offline. The JS modules under
 // src/js/ are deliberately not listed: index.js imports them all statically, so
@@ -9,11 +9,13 @@ const CACHE_NAME = "string-transformer-v4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./help/",
   "./index.js",
   "./manifest.json",
   "./favicon.svg",
   "./style.css",
   "./src/css/app.css",
+  "./src/css/theme-granate.css",
   "./src/css/tokens.css",
   "./src/css/base.css",
   "./src/css/site.css",
@@ -23,6 +25,7 @@ const PRECACHE_URLS = [
   // LUZ design system: tokens, the FAQ component and the ET Book face.
   "./src/css/vendor/luz/luz-tokens.css",
   "./src/css/vendor/luz/faq.css",
+  "./src/css/vendor/luz/lang-switch.css",
   "./src/css/vendor/luz/fonts/serif/ETBook-Roman.woff2",
   "./src/css/vendor/luz/fonts/serif/ETBook-Italic.woff2",
   "./src/css/vendor/luz/fonts/serif/ETBook-SemiBold.woff2",

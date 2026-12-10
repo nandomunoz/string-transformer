@@ -1,0 +1,321 @@
+/* ==========================================================================
+   String Transformer theme: "granate"
+   A LUZ theme of our own, made from @luz-ds/core/themes/_template.css. It
+   overrides semantic tokens only: a pale rose page, white cards, a wine
+   header and one deep red for actions. This is the ONLY file of the app that
+   may hold a hex colour or a font name; everything else points at a
+   --luz-* token through the --st-* aliases of tokens.css.
+
+     <html data-theme="granate" data-mode="light | dark | high-contrast">
+
+   The inline bootstrap in <head> (st:theme-bootstrap) and
+   src/js/modules/site.js write both attributes.
+
+   Check it after any change (from a checkout of LUZ):
+     node packages/tokens/bin/luz-tokens.js check-contrast <this file>
+   ========================================================================== */
+
+/* -------------------------------------------------------------------------
+   LIGHT: the default mode of the theme
+   -------------------------------------------------------------------------- */
+
+[data-theme="granate"],
+[data-theme="granate"][data-mode="light"],
+:is(:root[data-theme="granate"]:not([data-mode]):has(input[name="luz-theme-mode"][value="light"]:checked)) {
+
+  /* Type, corners and shadows: a rounded system face (no font is loaded),
+     4px corners at most and soft wine-tinted shadows. */
+  --luz-font-body: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", var(--luz-font-sans);
+  --luz-font-heading: var(--luz-font-body);
+  --luz-shadow-sm: 0 2px 8px rgb(91 16 34 / 0.07);
+  --luz-shadow-md: 0 10px 26px rgb(91 16 34 / 0.16);
+  --luz-shadow-lg: 0 24px 60px rgb(35 10 15 / 0.35);
+
+  /* Surfaces */
+  --luz-surface-page: #fbf3f3;
+  --luz-surface: #fff;
+  --luz-surface-hover: #f8ecec;
+  --luz-surface-pressed: #ecd6d8;
+  --luz-surface-muted: #fdf8f8;
+  --luz-surface-strong: #f8ecec;
+  --luz-scrim: rgba(35, 10, 15, 0.55);
+  --luz-surface-media: #000;
+
+  /* Text (icons use the same tokens) */
+  --luz-text-primary: #33121a;
+  --luz-text-secondary: #5c3a42;
+  --luz-text-muted: #76545c;
+  --luz-text-disabled: #856168;
+  --luz-text-on-fill: #fff;
+
+  /* Lines */
+  --luz-divider: #ecd5d8;
+  --luz-outline: #856168;
+  --luz-focus-ring: #9f1239;
+
+  /* Brand */
+  --luz-brand-primary: #9f1239;
+  --luz-brand-hover: #881337;
+  --luz-brand-active: #6d0f2c;
+  --luz-brand-subtle: #fdeef0;
+  /* Solid brand surfaces that carry --luz-text-on-fill (primary button,
+     badge). Same as the brand in light; darker than it in dark mode, where
+     the brand is light enough to be read as text on dark surfaces. */
+  --luz-brand-fill: #9f1239;
+  --luz-brand-fill-hover: #881337;
+  --luz-brand-fill-active: #6d0f2c;
+
+  /* Sidebar */
+  --luz-sidebar-bg: #5b1022;
+  --luz-sidebar-text: #fdecef;
+  --luz-sidebar-text-hover: #fff;
+  --luz-sidebar-hover: #7a1a31;
+  --luz-sidebar-active-bg: #ffdde3;
+  --luz-sidebar-active-text: #5b1022;
+  --luz-sidebar-border: #5b1022;
+  --luz-sidebar-label: #e9b9c3;
+  --luz-sidebar-logo-bg: #be123c;
+
+  /* Status */
+  --luz-color-success: #166c2f;
+  --luz-color-success-bg: #dff3e4;
+  --luz-color-danger: #a8200d;
+  --luz-color-danger-bg: #ffe4dc;
+  --luz-color-danger-fill: var(--luz-color-danger);
+  --luz-color-warning: #7a5200;
+  --luz-color-warning-accent: #b07a00;
+  --luz-color-warning-bg: #fff1c2;
+  --luz-color-info: #9f1239;
+  --luz-color-info-bg: #fdeef0;
+
+  /* Inputs */
+  --luz-input-bg: #fff;
+  --luz-input-border: #856168;
+
+  /* Extended */
+  --luz-color-teal: #00736f;
+  --luz-color-teal-bg: var(--luz-teal-10);
+  --luz-color-purple: #803ae9;
+  --luz-color-purple-bg: var(--luz-purple-10);
+  --luz-color-code: #803ae9;
+
+  /* Code syntax (pre.luz-code-block, on --luz-surface-muted). Keywords stay
+     ink and bold; colour goes to what the author wrote: names, properties,
+     values. Comments are muted and italic. No red: red means error. */
+  --luz-code-comment: var(--luz-gray-60); /* 5.2:1 */
+  --luz-code-keyword: var(--luz-text-primary);
+  --luz-code-name: var(--luz-blue-70); /* 9.0:1 */
+  --luz-code-property: var(--luz-purple-60); /* 5.8:1 */
+  --luz-code-string: var(--luz-green-70); /* 8.2:1 */
+  --luz-code-literal: var(--luz-yellow-60); /* 6.9:1 */
+
+  /* Charts: the series of a chart in the order they are used, then the
+     unfilled part of a bar and the grid. Six hues away from the status ones
+     (no green or yellow, and no red but the brand's own): wine and teal are the
+     brand and the teal tag, the rest purple, blue, periwinkle and stone. Each series is 3:1 or more
+     on every surface and 0.08 or more apart from the others in OKLab, also
+     as a person with protanopia or deuteranopia sees them. Colour is never
+     the only sign: the figure is text, and the table stays. */
+  --luz-chart-1: #9f1239;
+  --luz-chart-2: #00736f; /* teal */
+  --luz-chart-3: #5a248a; /* purple */
+  --luz-chart-4: #1d4ed8; /* blue */
+  --luz-chart-5: #6079c4; /* periwinkle */
+  --luz-chart-6: #856168;
+  --luz-chart-track: #d3aab1;
+  --luz-chart-grid: #e3c3c8;
+}
+
+/* -------------------------------------------------------------------------
+   DARK
+   -------------------------------------------------------------------------- */
+
+[data-theme="granate"][data-mode="dark"],
+:is(:root[data-theme="granate"]:not([data-mode]):has(input[name="luz-theme-mode"][value="dark"]:checked)) {
+
+  /* Surfaces */
+  --luz-surface-page: #1a0d10;
+  --luz-surface: #26141a;
+  --luz-surface-hover: #3a2028;
+  --luz-surface-pressed: #4a2a33;
+  --luz-surface-muted: #1f1014;
+  --luz-surface-strong: #3a2028;
+  --luz-scrim: rgba(0, 0, 0, 0.7);
+  --luz-surface-media: #000;
+
+  /* Shadows: the same offsets on a darker ground, so a heavier black */
+  --luz-shadow-sm: 0 2px 8px rgb(0 0 0 / 0.3);
+  --luz-shadow-md: 0 10px 26px rgb(0 0 0 / 0.5);
+  --luz-shadow-lg: 0 24px 60px rgb(0 0 0 / 0.6);
+
+  /* Text (icons use the same tokens) */
+  --luz-text-primary: #fcebee;
+  --luz-text-secondary: #e3c3c9;
+  --luz-text-muted: #cfa5ad;
+  --luz-text-disabled: #b08891;
+  --luz-text-on-fill: #fff;
+
+  /* Lines */
+  --luz-divider: #4a2a33;
+  --luz-outline: #8a5f6a;
+  --luz-focus-ring: #ff9fb2;
+
+  /* Brand */
+  /* a light rose: 4.5:1 or more as text on every dark surface */
+  --luz-brand-primary: #ff9fb2;
+  --luz-brand-hover: #ffbcc9;
+  --luz-brand-active: #ffd6de;
+  --luz-brand-subtle: #35131c;
+  --luz-brand-fill: #d81b47;
+  --luz-brand-fill-hover: #be123c;
+  --luz-brand-fill-active: #9f1239;
+
+  /* Sidebar */
+  --luz-sidebar-bg: #3d0b17;
+  --luz-sidebar-text: #fcebee;
+  --luz-sidebar-text-hover: #fff;
+  --luz-sidebar-hover: #571526;
+  --luz-sidebar-active-bg: #ffdde3;
+  --luz-sidebar-active-text: #3d0b17;
+  --luz-sidebar-border: #4a2a33;
+  --luz-sidebar-label: #cfa5ad;
+  --luz-sidebar-logo-bg: #be123c;
+
+  /* Status */
+  --luz-color-success: #6fd99a;
+  --luz-color-success-bg: #12301f;
+  --luz-color-danger: #ffab91;
+  --luz-color-danger-bg: #44190f;
+  --luz-color-danger-fill: var(--luz-red-60); /* white text 4.8:1 */
+  --luz-color-warning: #f6c85f;
+  --luz-color-warning-accent: #f6c85f;
+  --luz-color-warning-bg: #3a2d0c;
+  --luz-color-info: #ff9fb2;
+  --luz-color-info-bg: #35131c;
+
+  /* Inputs */
+  --luz-input-bg: #26141a;
+  --luz-input-border: #a67a84;
+
+  /* Extended */
+  --luz-color-teal: var(--luz-teal-40);
+  --luz-color-teal-bg: rgba(98, 201, 181, 0.12);
+  --luz-color-purple: var(--luz-purple-20);
+  --luz-color-purple-bg: rgba(202, 154, 255, 0.12);
+  --luz-color-code: var(--luz-purple-40); /* 5.5:1 on surface-strong */
+
+  /* Code syntax, on --luz-surface-muted (gray-80) */
+  --luz-code-comment: var(--luz-gray-40);
+  --luz-code-keyword: var(--luz-text-primary);
+  --luz-code-name: var(--luz-blue-30);
+  --luz-code-property: var(--luz-purple-40);
+  --luz-code-string: var(--luz-green-40);
+  --luz-code-literal: var(--luz-yellow-40);
+
+  /* Charts: the same six hues, lighter, 3:1 or more on every dark surface */
+  --luz-chart-1: #ff9fb2;
+  --luz-chart-2: #62c9b5; /* teal */
+  --luz-chart-3: #dbbeeb; /* purple */
+  --luz-chart-4: #7fb0ff; /* blue */
+  --luz-chart-5: #6784e5; /* periwinkle */
+  --luz-chart-6: #cfa5ad;
+  --luz-chart-track: #6b3f4a;
+  --luz-chart-grid: #4a2a33;
+}
+
+/* -------------------------------------------------------------------------
+   HIGH CONTRAST
+   -------------------------------------------------------------------------- */
+
+[data-theme="granate"][data-mode="high-contrast"],
+:is(:root[data-theme="granate"]:not([data-mode]):has(input[name="luz-theme-mode"][value="high-contrast"]:checked)) {
+
+  /* Surfaces */
+  --luz-surface-page: #fff;
+  --luz-surface: #fff;
+  --luz-surface-hover: var(--luz-gray-10);
+  --luz-surface-pressed: var(--luz-gray-20);
+  --luz-surface-muted: var(--luz-gray-10);
+  --luz-surface-strong: var(--luz-gray-20);
+  --luz-scrim: rgba(13, 14, 17, 0.6); /* gray-100 */
+  --luz-surface-media: #000;
+
+  /* Shadows: an edge instead of a blur, which a low-vision reader cannot see */
+  --luz-shadow-sm: none;
+  --luz-shadow-md: 0 0 0 1px #000;
+  --luz-shadow-lg: 0 0 0 2px #000;
+
+  /* Text (icons use the same tokens) */
+  --luz-text-primary: #000;
+  --luz-text-secondary: var(--luz-gray-100);
+  --luz-text-muted: var(--luz-gray-70);
+  --luz-text-disabled: var(--luz-gray-60); /* 3.8:1 on surface-strong */
+  --luz-text-on-fill: #fff;
+
+  /* Lines */
+  --luz-divider: var(--luz-gray-70);
+  --luz-outline: #000;
+  --luz-focus-ring: #000;
+
+  /* Brand */
+  --luz-brand-primary: #6d0f2c;
+  --luz-brand-hover: #560a22;
+  --luz-brand-active: #3f0718;
+  --luz-brand-subtle: #fdeef0;
+  --luz-brand-fill: #6d0f2c; /* white text 6:1 */
+  --luz-brand-fill-hover: #560a22;
+  --luz-brand-fill-active: #3f0718;
+
+  /* Sidebar */
+  --luz-sidebar-bg: #fff; /* the page's own colour */
+  --luz-sidebar-text: #000;
+  --luz-sidebar-text-hover: #000;
+  --luz-sidebar-hover: var(--luz-gray-10);
+  --luz-sidebar-active-bg: #000;
+  --luz-sidebar-active-text: #fff;
+  --luz-sidebar-border: #000;
+  --luz-sidebar-label: var(--luz-gray-70);
+  --luz-sidebar-logo-bg: #000;
+
+  /* Status */
+  --luz-color-success: #105224;
+  --luz-color-success-bg: var(--luz-green-10);
+  --luz-color-danger: #8d131a;
+  --luz-color-danger-bg: var(--luz-red-10);
+  --luz-color-danger-fill: var(--luz-color-danger);
+  --luz-color-warning: #5a4300;
+  --luz-color-warning-accent: var(--luz-yellow-40);
+  --luz-color-warning-bg: var(--luz-yellow-10);
+  --luz-color-info: #6d0f2c;
+  --luz-color-info-bg: #fdeef0;
+
+  /* Inputs */
+  --luz-input-bg: #fff;
+  --luz-input-border: #000;
+
+  /* Extended */
+  --luz-color-teal: #00504d;
+  --luz-color-teal-bg: var(--luz-teal-10);
+  --luz-color-purple: #5828a1;
+  --luz-color-purple-bg: var(--luz-purple-10);
+  --luz-color-code: #5828a1;
+
+  /* Code syntax, on --luz-surface-muted: 7:1 or more, darker steps of the
+     same hues as light */
+  --luz-code-comment: var(--luz-gray-70); /* 8.7:1 */
+  --luz-code-keyword: var(--luz-text-primary);
+  --luz-code-name: var(--luz-blue-80); /* 13.6:1 */
+  --luz-code-property: var(--luz-purple-70); /* 9.7:1 */
+  --luz-code-string: var(--luz-green-70); /* 8.3:1 */
+  --luz-code-literal: var(--luz-yellow-70); /* 11.1:1 */
+
+  /* Charts: the same six hues, darker, 4.5:1 or more on every surface */
+  --luz-chart-1: #6d0f2c; /* the brand wine */
+  --luz-chart-2: #00504d; /* teal */
+  --luz-chart-3: #550b9d; /* purple */
+  --luz-chart-4: #00256c; /* blue */
+  --luz-chart-5: #4459b8; /* periwinkle */
+  --luz-chart-6: #342516; /* stone, darkened */
+  --luz-chart-track: var(--luz-gray-40);
+  --luz-chart-grid: var(--luz-gray-50); /* the divider is too heavy for a grid here: this one is 3:1 */
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr" data-theme="granate" data-langs="en:../../t/remove-empty-lines/ es:../../es/t/remove-empty-lines/ ar:../../ar/t/remove-empty-lines/">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,33 +7,70 @@
     <title>REMOVE EMPTY LINES — Free Online Converter | String Transformer</title>
     <meta name="description" content="Removes blank lines from the text. Free, instant, and works offline — nothing leaves your browser." />
     <link rel="canonical" href="https://nandomunoz.github.io/string-transformer/t/remove-empty-lines/" />
-    <meta name="theme-color" content="#1c1712" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fbf8f2" media="(prefers-color-scheme: light)" />
+    <link rel="alternate" hreflang="en" href="https://nandomunoz.github.io/string-transformer/t/remove-empty-lines/" />
+    <link rel="alternate" hreflang="es" href="https://nandomunoz.github.io/string-transformer/es/t/remove-empty-lines/" />
+    <link rel="alternate" hreflang="ar" href="https://nandomunoz.github.io/string-transformer/ar/t/remove-empty-lines/" />
+    <link rel="alternate" hreflang="x-default" href="https://nandomunoz.github.io/string-transformer/t/remove-empty-lines/" />
+    <meta name="theme-color" content="#3d0b17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#5b1022" media="(prefers-color-scheme: light)" />
     <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
     <link rel="manifest" href="../../manifest.json" />
 
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="REMOVE EMPTY LINES — Free Online Converter" />
+    <meta property="og:title" content="REMOVE EMPTY LINES — Free Online Converter | String Transformer" />
     <meta property="og:description" content="Removes blank lines from the text. Free, instant, and works offline — nothing leaves your browser." />
     <meta property="og:url" content="https://nandomunoz.github.io/string-transformer/t/remove-empty-lines/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="REMOVE EMPTY LINES — Free Online Converter" />
+    <meta name="twitter:title" content="REMOVE EMPTY LINES — Free Online Converter | String Transformer" />
     <meta name="twitter:description" content="Removes blank lines from the text. Free, instant, and works offline — nothing leaves your browser." />
 
     <link rel="stylesheet" href="../../src/css/vendor/luz/luz-tokens.css" />
+    <link rel="stylesheet" href="../../src/css/vendor/luz/lang-switch.css" />
     <link rel="stylesheet" href="../../src/css/vendor/luz/faq.css" />
     <link rel="stylesheet" href="../../style.css" />
     <script>
-          // Applies the saved theme before first paint, so reloading in light mode
-          // doesn't flash the dark palette. app.js owns it from then on.
+          // Runs before first paint, on every page.
+          //
+          // 1. Language. Each language is a page of its own, and <html data-langs>
+          //    says where this page is in each one. With no choice stored, the page
+          //    follows the browser's languages (English when none of them is ours);
+          //    a choice made with the language switch (src/js/modules/site.js stores
+          //    it) is kept. Following means going to that page.
+          // 2. Colour mode of the theme ("granate", our LUZ theme): the stored choice,
+          //    or else the system's (more contrast, dark or light), so a reload
+          //    never flashes the wrong palette. site.js owns it from then on.
           (function () {
+            var root = document.documentElement;
+            try {
+              var pages = {};
+              (root.getAttribute("data-langs") || "").split(" ").forEach(function (pair) {
+                var at = pair.indexOf(":");
+                if (at > 0) pages[pair.slice(0, at)] = pair.slice(at + 1);
+              });
+              var want = localStorage.getItem("st-lang");
+              if (!want || !pages[want]) {
+                want = null;
+                var preferred = navigator.languages || [navigator.language || ""];
+                for (var i = 0; i < preferred.length && !want; i += 1) {
+                  var code = String(preferred[i]).slice(0, 2).toLowerCase();
+                  if (pages[code]) want = code;
+                }
+              }
+              if (want && want !== root.lang) {
+                location.replace(pages[want] + location.search + location.hash);
+                return;
+              }
+            } catch (err) {}
+
+            var mode = "light";
             try {
               var stored = localStorage.getItem("st-theme");
-              var prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-              document.documentElement.dataset.theme = stored || (prefersLight ? "light" : "dark");
-            } catch (err) {
-              document.documentElement.dataset.theme = "dark";
-            }
+              if (stored === "light" || stored === "dark" || stored === "high-contrast") mode = stored;
+              else if (window.matchMedia("(prefers-contrast: more)").matches) mode = "high-contrast";
+              else if (window.matchMedia("(prefers-color-scheme: dark)").matches) mode = "dark";
+            } catch (err) {}
+            root.dataset.theme = "granate";
+            root.dataset.mode = mode;
           })();
         </script>
     <script>
@@ -50,6 +87,7 @@
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Any",
       "url": "https://nandomunoz.github.io/string-transformer/t/remove-empty-lines/",
+      "inLanguage": "en",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -93,51 +131,56 @@
   <body>
     <a class="st-skip-link" href="#input">Skip to the converter</a>
     <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
-          <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" style="fill: var(--st-blue)"/><path d="M14 24h26l-7-7M50 40H24l7 7" style="stroke: var(--st-on-blue)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
-          <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16.5v3h15v-3"/></symbol>
-          <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
-          <symbol id="i-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
-          <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></symbol>
-          <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
-          <symbol id="i-browser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M3 9h18M6 6.8h.01M8.5 6.8h.01"/></symbol>
-          <symbol id="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0M12 19.5h.01M4 4l16 16"/></symbol>
-          <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
-          <symbol id="i-devices" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2.5" y="5" width="13" height="10" rx="1"/><path d="M1.5 18h15"/><rect x="17" y="8" width="5.5" height="11" rx="1"/></symbol>
+          <symbol id="i-mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="6" style="fill: var(--luz-sidebar-logo-bg)"/><path d="M14 24h26l-7-7M50 40H24l7 7" style="stroke: var(--st-on-blue)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+          <symbol id="i-install" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4.5 16.5v3h15v-3"/></symbol>
+          <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+          <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+          <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+          <symbol id="i-contrast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+          <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+          <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+          <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01"/></symbol>
+          <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+          <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></symbol>
+          <symbol id="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0M12 19.5h.01M4 4l16 16"/></symbol>
         </svg>
-
-        <nav class="promo" aria-label="Popular transformers">
-          <div class="wrap promo-in">
-            <span class="label">Popular</span>
-            <a href="../../#camelCase">camelCase</a>
-            <a href="../../#snakeCase">snake_case</a>
-            <a href="../../#ASCIIToBase64">Base64</a>
-            <a href="../../#urlEncode">URL encode</a>
-            <a href="../../#text2Morse">Morse</a>
-            <a href="../../#dedupeLines">Remove duplicates</a>
-          </div>
-        </nav>
 
         <header class="top">
           <div class="wrap top-in">
-            <a class="brand" href="../../#top" aria-label="String Transformer, back to the top"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>STRING TRANSFORMER</span></a>
-            <nav class="top-nav" aria-label="Site">
+            <a class="brand" href="../../#top" data-i18n-attr="aria-label:brand.aria" aria-label="String Transformer, back to the top"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>String Transformer</span></a>
+            <nav class="top-nav" data-i18n-attr="aria-label:nav.site" aria-label="Site">
               <details class="mega">
-                <summary>Convert<svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+                <summary><span data-i18n="nav.formats">Formats</span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
                 <div class="mega-panel">
-                  <div><h3>Naming</h3><a href="../../#camelCase">camelCase</a><a href="../../#pascalCase">PascalCase</a><a href="../../#snakeCase">snake_case</a><a href="../../#kebabCase">kebab-case</a><a href="../../#titleCase">Title Case</a></div>
-                  <div><h3>Encoding</h3><a href="../../#ASCIIToBase64">Base64 encode</a><a href="../../#urlEncode">URL encode</a><a href="../../#hexEncode">Text to hex</a><a href="../../#jsonEscape">JSON escape</a><a href="../../#unicodeEscape">Unicode escape</a></div>
-                  <div><h3>Ciphers</h3><a href="../../#text2Morse">Text to Morse</a><a href="../../#rot13">ROT13</a><a href="../../#atbash">Atbash</a><a href="../../#textToNato">NATO alphabet</a></div>
-                  <div><h3>Hashing &amp; dev</h3><a href="../../#sha1">SHA-1</a><a href="../../#sha256">SHA-256</a><a href="../../#sha512">SHA-512</a><a href="../../#jwtDecode">JWT decode</a></div>
-                  <div><h3>Text tools</h3><a href="../../#sortLines">Sort lines</a><a href="../../#dedupeLines">Remove duplicates</a><a href="../../#removeExtraSpaces">Extra spaces</a><a href="../../#countStats">Text stats</a><a class="mega-all" href="../../#formats">All 58 →</a></div>
+                  <a href="../../#camelCase"><b>camelCase</b><span data-i18n="mega.camel.d">Names for variables</span></a>
+                  <a href="../../#snakeCase"><b>snake_case</b><span data-i18n="mega.snake.d">Words joined by underscores</span></a>
+                  <a href="../../#ASCIIToBase64"><b data-i18n="mega.base64">Base64 encode</b><span data-i18n="mega.base64.d">Text as Base64</span></a>
+                  <a href="../../#urlEncode"><b data-i18n="mega.url">URL encode</b><span data-i18n="mega.url.d">Text that is safe in a link</span></a>
+                  <a href="../../#text2Morse"><b data-i18n="mega.morse">Text to Morse</b><span data-i18n="mega.morse.d">Dots and dashes</span></a>
+                  <a href="../../#sha256"><b>SHA-256</b><span data-i18n="mega.sha.d">A fingerprint of your text</span></a>
+                  <a href="../../#jwtDecode"><b data-i18n="mega.jwt">JWT decode</b><span data-i18n="mega.jwt.d">Read what a token holds</span></a>
+                  <a href="../../#dedupeLines"><b data-i18n="mega.dedupe">Remove duplicates</b><span data-i18n="mega.dedupe.d">Keep each line once</span></a>
+                  <a class="mega-all" href="../../#formats" data-i18n="nav.all">All 58 →</a>
                 </div>
               </details>
-              <a href="../../#features">Features</a>
-              <a href="../../#developers">Developers</a>
-              <a href="../../#formats">All formats</a>
+              <a href="../../help/" data-i18n="nav.help">Help</a>
             </nav>
             <div class="top-actions">
-              <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Toggle light/dark theme"><svg aria-hidden="true"><use href="#i-theme"/></svg></button>
-              <button class="btn btn--small" type="button" data-install><svg class="btn-ico" aria-hidden="true"><use href="#i-install"/></svg><span class="btn-label">Install app</span></button>
+              <button class="icon-btn top-install" type="button" data-install data-i18n-attr="aria-label:install.app;title:install.app" aria-label="Install app" title="Install app"><svg aria-hidden="true"><use href="#i-install"/></svg></button>
+              <!-- st:lang -->
+          <luz-lang-switch>
+            <button class="luz-lang-switch__button" type="button" popovertarget="langMenu"><svg class="luz-lang-switch__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5Z"/></svg><span class="sr-only">Language: </span><span class="luz-lang-switch__name">English</span><span class="luz-lang-switch__code" aria-hidden="true">EN</span></button>
+            <nav class="luz-lang-switch__menu" id="langMenu" popover aria-labelledby="langTitle">
+              <p class="luz-lang-switch__title" id="langTitle">Language</p>
+              <ul class="luz-lang-switch__list">
+                <li><a class="luz-lang-switch__link" href="../../t/remove-empty-lines/" hreflang="en" lang="en" dir="ltr" aria-current="page">English</a></li>
+                <li><a class="luz-lang-switch__link" href="../../es/t/remove-empty-lines/" hreflang="es" lang="es" dir="ltr">Español</a></li>
+                <li><a class="luz-lang-switch__link" href="../../ar/t/remove-empty-lines/" hreflang="ar" lang="ar" dir="rtl">العربية</a></li>
+              </ul>
+            </nav>
+          </luz-lang-switch>
+          <!-- /st:lang -->
+              <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Colour mode: light. Switch to dark" title="Colour mode"><svg class="icon-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon-contrast" aria-hidden="true"><use href="#i-contrast"/></svg></button>
             </div>
           </div>
         </header>
@@ -149,9 +192,9 @@
           <p class="sub">Removes blank lines from the text. Type or paste your text in the tool below to convert it instantly.</p>
           <form id="formApp" class="tool" action="">
                       <div class="tool-row">
-                        <span class="tool-from">Text</span>
-                        <span class="tool-to" aria-hidden="true">to</span>
-                        <nav id="stMenu" class="tool-pick" aria-label="Transformer selector"></nav>
+                        <span class="tool-from" data-i18n="tool.from">Text</span>
+                        <span class="tool-to" aria-hidden="true" data-i18n="tool.to">to</span>
+                        <nav id="stMenu" class="tool-pick" data-i18n-attr="aria-label:tool.pick" aria-label="Transformer selector"></nav>
                         <p class="tool-mode">
                           <span class="js-st-titleSelected">No mode selected</span> ·
                           <span class="js-st-descriptionSelected">Select a transformer please</span>
@@ -166,6 +209,8 @@
                             </div>
                             <textarea
                               id="input"
+                              dir="auto"
+                              data-i18n-attr="placeholder:tool.input.ph"
                               placeholder="Type or paste your text…"
                               rows="6"
                               autocapitalize="off"
@@ -183,6 +228,8 @@
                             </div>
                             <textarea
                               id="output"
+                              dir="auto"
+                              data-i18n-attr="placeholder:tool.output.ph"
                               placeholder="The result appears here as you type"
                               rows="6"
                               readonly
@@ -193,10 +240,10 @@
                       </div>
                       <div class="st-actions">
                         <button id="swapBtn" type="button" class="btn btn--ghost btn--small" hidden>
-                          <span aria-hidden="true">⇄</span>&nbsp;Swap
+                          <span aria-hidden="true">⇄</span>&nbsp;<span data-i18n="tool.swap">Swap</span>
                         </button>
-                        <button id="resetInputBtn" type="button" class="btn btn--ghost btn--small">Clear</button>
-                        <button id="copyOutputBtn" type="button" class="btn st-action-primary">Copy result</button>
+                        <button id="resetInputBtn" type="button" class="btn btn--ghost btn--small" data-i18n="tool.clear">Clear</button>
+                        <button id="copyOutputBtn" type="button" class="btn st-action-primary" data-i18n="tool.copy">Copy result</button>
                       </div>
                     </form>
         </div>
@@ -212,7 +259,7 @@
                     <tr><th scope="col">Input</th><th scope="col">Output</th></tr>
                   </thead>
                   <tbody>
-                    <tr><td><code>Hello World</code></td><td><code>Hello World</code></td></tr>
+                    <tr><td><code dir="ltr">Hello World</code></td><td><code dir="ltr">Hello World</code></td></tr>
                   </tbody>
                 </table>
               </div>
@@ -254,17 +301,38 @@
         </div>
       </section>
     </main>
-    <footer class="foot">
+    <nav class="tabbar" data-i18n-attr="aria-label:tab.aria" aria-label="Main">
+          <a href="../../#top"><svg aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="tab.home">Home</span></a>
+          <a href="../../#formats"><svg aria-hidden="true"><use href="#i-grid"/></svg><span data-i18n="tab.formats">Formats</span></a>
+          <a href="../../help/"><svg aria-hidden="true"><use href="#i-help"/></svg><span data-i18n="tab.help">Help</span></a>
+          <button type="button" data-install><svg aria-hidden="true"><use href="#i-install"/></svg><span data-i18n="tab.install">Install</span></button>
+        </nav>
+        <footer class="foot">
           <div class="wrap foot-in">
-            <nav class="cols" aria-label="Footer">
-              <div><h3>Project</h3><a href="../../#developers">Install the app</a><a href="../../#formats">All transformers</a><a href="../../#features">Features</a></div>
-              <div><h3>Naming</h3><a href="../../#camelCase">camelCase</a><a href="../../#snakeCase">snake_case</a><a href="../../#kebabCase">kebab-case</a></div>
-              <div><h3>Encoding</h3><a href="../../#ASCIIToBase64">Base64 encode</a><a href="../../#urlEncode">URL encode</a><a href="../../#hexEncode">Text to hex</a></div>
-              <div><h3>Developers</h3><a href="https://github.com/nandomunoz/string-transformer">GitHub</a><a href="../../#jwtDecode">JWT decode</a><a href="../../#sha256">SHA-256</a></div>
+            <div class="foot-brand">
+              <span class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>String Transformer</span></span>
+              <p data-i18n="foot.tagline">Text converters that run in your browser. Your text never leaves your device.</p>
+            </div>
+            <nav class="foot-col" data-i18n-attr="aria-label:foot.formats" aria-label="Formats">
+              <h2 data-i18n="foot.formats">Formats</h2>
+              <ul>
+                <li><a href="../../#camelCase">camelCase</a></li>
+                <li><a href="../../#ASCIIToBase64" data-i18n="mega.base64">Base64 encode</a></li>
+                <li><a href="../../#urlEncode" data-i18n="mega.url">URL encode</a></li>
+                <li><a href="../../#sha256">SHA-256</a></li>
+              </ul>
+            </nav>
+            <nav class="foot-col" data-i18n-attr="aria-label:foot.help" aria-label="Help">
+              <h2 data-i18n="foot.help">Help</h2>
+              <ul>
+                <li><a href="../../help/" data-i18n="nav.help">Help</a></li>
+                <li><a href="../../#formats" data-i18n="foot.all">All formats</a></li>
+                <li><a href="../../#features" data-i18n="foot.why">Why String Transformer</a></li>
+                <li><a href="https://github.com/nandomunoz/string-transformer">GitHub</a></li>
+              </ul>
             </nav>
           </div>
           <div class="wrap legal">
-            <span class="brand"><svg aria-hidden="true"><use href="#i-mark"/></svg><b>STRING TRANSFORMER</b></span>
             <small>© 2026 <a title="Author Site" href="https://nandomunoz.com/">Nando Muñoz</a> · <a title="LUZ design system" href="https://luzds.com/">Design with LUZ</a> · <a title="MIT License" href="https://opensource.org/licenses/MIT">MIT</a></small>
           </div>
         </footer>

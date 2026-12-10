@@ -11,16 +11,35 @@ html.modal-is-open {
   inline-size: min(100% - 2rem, 34rem);
   max-block-size: calc(100svh - 2rem);
   padding: 0;
-  border: 1px solid var(--st-ink);
-  border-radius: 0;
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-radius);
   background-color: var(--st-white);
   color: var(--st-ink);
-  box-shadow: var(--st-hard-shadow-sm);
+  box-shadow: var(--st-shadow-pop);
   overflow-y: auto;
 }
 
 #pwdDialog::backdrop {
   background-color: var(--st-scrim);
+  backdrop-filter: blur(3px);
+}
+
+/* On a phone the window comes up from the bottom and takes the full width. */
+@media (width < 48em) {
+  #pwdDialog {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: calc(100svh - 3rem);
+    margin: auto 0 0;
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: var(--st-radius) var(--st-radius) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  #pwdDialog footer button {
+    inline-size: 100%;
+  }
 }
 
 #pwdDialog[open] {
@@ -43,19 +62,25 @@ html.modal-is-closing #pwdDialog {
   display: grid;
   gap: var(--st-space-md);
   padding: var(--st-space-lg);
-  font: 400 1rem/1.5 var(--st-sans);
+  font: 400 1rem/1.5 var(--st-body);
 }
 
 #pwdDialog header {
   display: flex;
   flex-direction: row-reverse;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--st-space-md);
+  /* The head of the window: a tinted strip, edge to edge. */
+  margin: calc(var(--st-space-lg) * -1) calc(var(--st-space-lg) * -1) 0;
+  padding-block: var(--st-space-sm);
+  padding-inline: var(--st-space-lg) var(--st-space-sm);
+  border-bottom: 1px solid var(--st-line);
+  background-color: var(--st-blue-soft);
 }
 
 #pwdDialog h3 {
-  font: 400 var(--st-text-xl) / 1.2 var(--st-serif);
+  font-size: 1.25rem;
 }
 
 #pwdDialog p {
@@ -70,7 +95,7 @@ html.modal-is-closing #pwdDialog {
   block-size: var(--st-tap-target);
   margin: 0;
   padding: 0;
-  border: 1px solid var(--st-line);
+  border: 0;
   border-radius: var(--st-radius-sm);
   background: none;
   color: var(--st-ink-2);
@@ -94,8 +119,8 @@ html.modal-is-closing #pwdDialog {
 }
 
 #pwdDialog .close:hover {
-  border-color: var(--st-blue-lo);
-  color: var(--st-blue-lo);
+  background-color: var(--st-hover);
+  color: var(--st-ink);
 }
 
 #pwdDialog .st-pwd-output {
@@ -111,7 +136,7 @@ html.modal-is-closing #pwdDialog {
   margin: 0;
   padding: 0 var(--st-space-sm);
   border: 1px solid var(--st-line-strong);
-  border-radius: 0;
+  border-radius: var(--st-radius);
   background-color: var(--st-field);
   color: var(--st-ink);
   font-family: var(--st-mono);
@@ -128,8 +153,12 @@ html.modal-is-closing #pwdDialog {
   border-radius: var(--st-radius-sm);
   background-color: var(--st-blue);
   color: var(--st-on-blue);
-  font: 600 var(--st-text-sm) var(--st-sans);
+  font: 700 0.9375rem/1 var(--st-body);
   cursor: pointer;
+}
+
+#pwdDialog button:not(.close):active {
+  transform: scale(0.97);
 }
 
 #pwdDialog button:not(.close):hover {
@@ -139,15 +168,14 @@ html.modal-is-closing #pwdDialog {
 
 /* Secondary action, in the same ghost style as the tool's Clear button. */
 #pwdDialog button.outline {
-  background-color: transparent;
-  border-color: var(--st-ink);
+  background-color: var(--st-white);
+  border-color: var(--st-line);
   color: var(--st-ink);
 }
 
 #pwdDialog button.outline:hover {
-  background-color: var(--st-ink);
-  border-color: var(--st-ink);
-  color: var(--st-paper);
+  background-color: var(--st-white);
+  border-color: var(--st-line-strong);
 }
 
 #pwdDialog .st-pwd-meta {
@@ -205,7 +233,12 @@ html.modal-is-closing #pwdDialog {
   margin: 0;
 }
 
+/* The foot of the window: the one primary action, on a quiet strip. */
 #pwdDialog footer {
   display: flex;
   justify-content: flex-end;
+  margin: 0 calc(var(--st-space-lg) * -1) calc(var(--st-space-lg) * -1);
+  padding: var(--st-space-md) var(--st-space-lg);
+  border-top: 1px solid var(--st-line);
+  background-color: var(--st-paper-2);
 }
