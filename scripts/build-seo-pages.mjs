@@ -331,6 +331,7 @@ ${renderRelatedLinks({ id, entry, pagesById, i18n })}
       </section>
     </main>
 ${indentBlock(chrome(shell.footer, { ctx, i18n, vars }), 4)}
+    ${shell.analytics}
   </body>
 </html>
 `;
@@ -388,6 +389,7 @@ ${renderFaqHtml(faqs, 12)}
       </section>
     </main>
 ${indentBlock(chrome(shell.footer, { ctx, i18n, vars, current }), 4)}
+    ${shell.analytics}
   </body>
 </html>
 `;
@@ -458,6 +460,7 @@ async function main() {
     bootstrap: extractMarkedBlock(indexHtml, "theme-bootstrap"),
     header: extractMarkedBlock(indexHtml, "header"),
     footer: extractMarkedBlock(indexHtml, "footer"),
+    analytics: extractMarkedBlock(indexHtml, "analytics"),
   };
 
   // Everything this script writes, so a removed page or language leaves nothing behind.
