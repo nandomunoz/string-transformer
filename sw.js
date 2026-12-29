@@ -1,6 +1,6 @@
 // Bump on every release: the activate handler deletes every other cache, which
 // is what actually evicts stale assets.
-const CACHE_NAME = "string-transformer-v9";
+const CACHE_NAME = "string-transformer-v10";
 
 // The shell needed to render something usable offline. The JS modules under
 // src/js/ are deliberately not listed: index.js imports them all statically, so
